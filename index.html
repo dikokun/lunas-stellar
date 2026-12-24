@@ -871,7 +871,7 @@ function updateWalletUI() {
   btn.classList.toggle("is-connected", connected && app.walletOk);
   btn.classList.toggle("is-warn", connected && !app.walletOk);
   btn.disabled = busy;
-  btn.textContent = busy ? (connected ? "Checking…" : "Connecting…") : connected ? shortAddr(app.wallet) : "Connect Varial";
+  btn.textContent = busy ? (connected ? "Checking…" : "Connecting…") : connected ? (app.walletOk ? shortAddr(app.wallet) : shortAddr(app.wallet) + " · Switch to Testnet") : "Connect Varial";
   if (connected) {
     btn.title = app.wallet;
     btn.setAttribute("aria-label", "Connected wallet " + app.wallet + ". Click to copy the address.");
@@ -923,7 +923,7 @@ async function checkNetwork() {
       app.networkMessage = "";
     } else {
       app.walletOk = false;
-      app.networkMessage = "Varial is on " + ((details && details.network) || "another network") + ". Switch it to Stellar Testnet, then recheck the connection.";
+      app.networkMessage = "Warning: Varial is on " + ((details && details.network) || "another network") + ". Switch Varial manually to Stellar Testnet, then click Recheck network. Lunas will not run until you switch.";
     }
   } catch (err) {
     app.walletOk = false;
