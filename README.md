@@ -215,3 +215,7 @@ python3 -m http.server 8000
 ```
 
 Refund path: `refund(invoice_id, actor)` returns escrowed funds to the payer before attestation, or by the agent after attestation.
+
+## Live dashboard
+
+Open https://dikokun.github.io/lunas-stellar/ and scroll to Live invoice dashboard. It reads every invoice from the contract on Stellar testnet and refreshes every 10 seconds. Agent activity lists the proof transactions with StellarExpert links. Two invoices completed end to end: create, fund, attest, release.
