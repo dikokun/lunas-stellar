@@ -1,0 +1,22 @@
+{
+  "contract": "CDHAP5JQNE6BFDW6YNP3BOBWKJYEGIYA5M4LGTTKI3A6EUMEQFCKH7NF",
+  "invoice_id": 1,
+  "txs": [
+    {
+      "fn": "create_invoice",
+      "tx": "3407183dc0cc2e75ca6f4f0fa6d240919b0c10b1281cb3aaa2bdb1d80dc871e2"
+    },
+    {
+      "fn": "fund_escrow",
+      "tx": "fba426b82bbd42602b13d17d42b220555ce83863c1fe7f043cb1c4a6e8b30c16"
+    },
+    {
+      "fn": "attest_delivery",
+      "tx": "2ab235638de78c088bf29c245817c5d4016430ef307fe12487f86525818c7af1"
+    },
+    {
+      "fn": "release",
+      "tx": "4d62d61ee651180a648e36dd2cfafd356a81018e870c1ed17a21455ddb2fd703"
+    }
+  ]
+}

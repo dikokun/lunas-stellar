@@ -1,0 +1,1624 @@
+<!-- height: 900; width: 1280 -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Lunas | Autonomous escrow on Stellar testnet</title>
+<meta name="description" content="Lunas is an autonomous escrow contract on Stellar testnet. Create an invoice, fund it, attest delivery, and release payment with Varial.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..600&family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #070b0a;
+  --bg-2: #0a1110;
+  --surface: #0e1615;
+  --text: #eee7d9;
+  --muted: #9ba79f;
+  --dim: #7d8a84;
+  --line: rgba(238, 231, 217, 0.1);
+  --line-2: rgba(238, 231, 217, 0.22);
+  --brass: #d6ae6b;
+  --brass-2: #f0d096;
+  --rose: #cf9d92;
+  --danger: #e3a093;
+  --display: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --sans: "Manrope", "Avenir Next", "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --max: 1180px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+[hidden] { display: none !important; }
+svg { display: block; }
+p { margin: 0; }
+h1, h2, h3 { margin: 0; font-family: var(--display); font-weight: 400; }
+code { font-family: var(--mono); font-size: 0.88em; color: #e3cfa8; }
+button, input, select { font: inherit; }
+::selection { background: rgba(214, 174, 107, 0.32); color: #fff; }
+:where(a, button, input, select):focus-visible { outline: 2px solid var(--brass-2); outline-offset: 3px; }
+.wrap { width: min(100% - 40px, var(--max)); margin-inline: auto; }
+.skip { position: absolute; left: 16px; top: -70px; z-index: 80; padding: 10px 14px; border-radius: 8px; background: var(--brass); color: #17120a; font-weight: 600; text-decoration: none; transition: top 0.18s var(--ease); }
+.skip:focus { top: 12px; }
+.noscript { padding: 12px 20px; background: #2a1c1a; color: #f0cbc4; text-align: center; font-size: 0.85rem; }
+.text-link { color: var(--brass-2); text-decoration: none; border-bottom: 1px solid rgba(214, 174, 107, 0.4); transition: color 0.18s, border-color 0.18s; }
+.text-link:hover { color: #fff; border-bottom-color: var(--brass-2); }
+.link-button { background: none; border: 0; padding: 0; color: var(--brass-2); font: inherit; cursor: pointer; border-bottom: 1px solid rgba(214, 174, 107, 0.4); transition: color 0.18s, border-color 0.18s; }
+.link-button:hover { color: #fff; border-bottom-color: var(--brass-2); }
+.link-button[disabled] { opacity: 0.42; cursor: not-allowed; }
+
+/* Hero and header */
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding-bottom: 96px;
+  background-image: radial-gradient(880px 520px at 82% -10%, rgba(214, 174, 107, 0.11), transparent 62%), radial-gradient(720px 460px at -8% 36%, rgba(141, 191, 178, 0.06), transparent 68%);
+  background-repeat: no-repeat;
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(238, 231, 217, 0.16) 1px, transparent 1.2px);
+  background-size: 26px 26px;
+  opacity: 0.5;
+  -webkit-mask-image: radial-gradient(760px 520px at 72% 42%, #000 0%, transparent 72%);
+  mask-image: radial-gradient(760px 520px at 72% 42%, #000 0%, transparent 72%);
+}
+.hero > * { position: relative; z-index: 1; }
+.site-header { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 26px 0; }
+.brand { display: inline-flex; align-items: center; gap: 11px; color: var(--text); text-decoration: none; }
+.brand-mark { flex: none; color: var(--brass); }
+.brand-copy { display: flex; flex-direction: column; }
+.brand-name { font-family: var(--display); font-size: 1.45rem; font-weight: 500; line-height: 1; letter-spacing: -0.01em; }
+.brand-tag { margin-top: 5px; color: var(--dim); font-size: 0.69rem; line-height: 1; letter-spacing: 0.015em; }
+.header-right { display: flex; align-items: center; gap: 28px; }
+.nav { display: flex; align-items: center; gap: 26px; }
+.nav a { padding: 6px 0; color: var(--muted); font-size: 0.86rem; font-weight: 500; text-decoration: none; border-bottom: 1px solid transparent; transition: color 0.18s, border-color 0.18s; }
+.nav a:hover { color: var(--text); border-bottom-color: rgba(214, 174, 107, 0.55); }
+.network-notice { margin-top: 2px; }
+.network-notice p { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 11px 14px; border: 1px solid rgba(207, 157, 146, 0.28); border-radius: 10px; background: rgba(207, 157, 146, 0.09); color: #e6c2b9; font-size: 0.83rem; line-height: 1.5; }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(360px, 0.88fr); gap: clamp(40px, 6vw, 86px); align-items: center; padding: 62px 0 24px; }
+.hero-copy h1 { font-size: clamp(3.6rem, 7.2vw, 6.6rem); font-weight: 300; line-height: 0.92; letter-spacing: -0.05em; text-wrap: balance; }
+.h1-line { display: block; }
+.lead { max-width: 50ch; margin-top: 28px; color: #c6cec7; font-size: clamp(1.02rem, 1.25vw, 1.17rem); line-height: 1.68; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
+.wallet-notice { min-height: 22px; max-width: 52ch; margin-top: 18px; color: var(--dim); font-size: 0.82rem; line-height: 1.55; }
+
+/* Buttons and inputs */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 14px 22px; border: 1px solid transparent; border-radius: 10px; font-family: var(--sans); font-size: 0.92rem; font-weight: 600; line-height: 1; letter-spacing: 0.005em; text-decoration: none; cursor: pointer; transition: background 0.18s var(--ease), border-color 0.18s var(--ease), color 0.18s var(--ease), transform 0.18s var(--ease); }
+.btn:active { transform: translateY(1px); }
+.btn[disabled] { opacity: 0.45; cursor: not-allowed; transform: none; }
+.btn-primary { background: var(--brass); border-color: var(--brass); color: #17120a; }
+.btn-primary:hover { background: var(--brass-2); border-color: var(--brass-2); }
+.btn-quiet { background: rgba(238, 231, 217, 0.055); border-color: transparent; color: var(--text); }
+.btn-quiet:hover { background: rgba(238, 231, 217, 0.1); }
+.btn-outline { background: transparent; border-color: var(--line-2); color: var(--text); }
+.btn-outline:hover { border-color: rgba(214, 174, 107, 0.55); color: var(--brass-2); }
+.btn-small { padding: 10px 15px; border-radius: 9px; font-size: 0.82rem; }
+.btn.is-connected { border-color: rgba(214, 174, 107, 0.5); color: var(--brass-2); }
+.btn.is-connected::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--brass); flex: none; }
+.btn.is-warn { border-color: rgba(207, 157, 146, 0.5); color: var(--rose); }
+.btn-refund { background: transparent; border-color: rgba(207, 157, 146, 0.38); color: var(--rose); }
+.btn-refund:hover { background: rgba(207, 157, 146, 0.1); border-color: rgba(207, 157, 146, 0.7); color: #f0cbc4; }
+
+/* Contract plate */
+.contract-plate { justify-self: end; width: 100%; max-width: 500px; padding: 26px; border: 1px solid var(--line-2); border-radius: 26px 26px 26px 10px; background: linear-gradient(180deg, #111b19 0%, #0c1413 100%); box-shadow: 0 34px 80px rgba(0, 0, 0, 0.4); }
+.plate-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.plate-label { color: var(--muted); font-size: 0.8rem; font-weight: 600; }
+.plate-link { color: var(--brass-2); font-size: 0.8rem; font-weight: 500; text-decoration: none; white-space: nowrap; border-bottom: 1px solid rgba(214, 174, 107, 0.35); }
+.plate-link:hover { color: #fff; border-bottom-color: var(--brass-2); }
+.plate-id { display: flex; align-items: flex-start; gap: 10px; margin-top: 18px; padding: 14px 14px 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: rgba(238, 231, 217, 0.045); }
+.contract-id { flex: 1; min-width: 0; color: #e5ded1; font-size: 0.82rem; line-height: 1.62; letter-spacing: 0.01em; word-break: break-all; }
+.copy-inline { flex: none; padding: 7px 10px; border: 1px solid rgba(214, 174, 107, 0.3); border-radius: 8px; background: transparent; color: var(--brass-2); font-size: 0.72rem; font-weight: 600; line-height: 1; cursor: pointer; transition: background 0.18s, border-color 0.18s, color 0.18s; }
+.copy-inline:hover { background: rgba(214, 174, 107, 0.1); border-color: rgba(214, 174, 107, 0.55); color: #fff; }
+.plate-facts { display: grid; gap: 0; margin: 24px 0 0; }
+.plate-facts > div { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 12px 0; border-top: 1px solid var(--line); }
+.plate-facts dt { color: var(--dim); font-size: 0.8rem; }
+.plate-facts dd { margin: 0; color: #d8dfd9; font-size: 0.88rem; }
+.plate-flow { margin-top: 16px; padding-top: 18px; border-top: 1px solid var(--line); }
+.flow-label { display: block; margin-bottom: 12px; color: var(--dim); font-size: 0.76rem; }
+.flow-track { display: flex; flex-wrap: wrap; align-items: center; gap: 9px 8px; }
+.flow-node { color: #ccd5ce; font-size: 0.78rem; font-weight: 500; white-space: nowrap; }
+.flow-node-end { color: var(--brass-2); line-height: 1.2; }
+.flow-node-end span { display: block; color: var(--dim); font-size: 0.68rem; font-weight: 400; }
+.flow-arrow { position: relative; flex: none; width: 22px; height: 1px; background: rgba(238, 231, 217, 0.24); }
+.flow-arrow::after { content: ""; position: absolute; right: 0; top: -2.5px; width: 6px; height: 6px; border-top: 1px solid rgba(238, 231, 217, 0.38); border-right: 1px solid rgba(238, 231, 217, 0.38); transform: rotate(45deg); }
+
+/* How it works */
+.band { background: var(--bg-2); }
+.section-title { font-size: clamp(2.45rem, 4.6vw, 4.15rem); font-weight: 300; line-height: 1.02; letter-spacing: -0.04em; text-wrap: balance; }
+.section-intro { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 36px; align-items: end; margin-bottom: 58px; }
+.section-intro p { max-width: 49ch; color: var(--muted); font-size: 1.02rem; line-height: 1.68; }
+.how { padding: 112px 0 104px; }
+.steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+.step { padding-right: 26px; }
+.step + .step { padding-left: 26px; border-left: 1px solid var(--line); }
+.step-index { display: block; margin-bottom: 24px; color: var(--brass); font-family: var(--display); font-size: 3.4rem; font-weight: 300; line-height: 1; letter-spacing: -0.04em; }
+.step-role { margin: 0 0 8px; color: var(--muted); font-size: 0.78rem; font-weight: 600; }
+.step h3 { margin: 0 0 12px; font-size: 1.7rem; font-weight: 400; line-height: 1.1; letter-spacing: -0.025em; }
+.step p { margin: 0 0 16px; color: var(--muted); font-size: 0.93rem; line-height: 1.62; }
+.fn { display: inline-block; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; background: rgba(238, 231, 217, 0.06); color: #d6c8b0; font-family: var(--mono); font-size: 0.76rem; line-height: 1.4; white-space: nowrap; }
+.refund-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 16px; margin-top: 46px; padding-top: 22px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.9rem; line-height: 1.6; }
+.refund-tag { color: var(--brass-2); font-size: 0.8rem; font-weight: 600; }
+.refund-row strong { color: var(--brass-2); font-weight: 600; }
+
+/* Split sections */
+.split { display: grid; grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr); gap: clamp(40px, 6vw, 84px); align-items: start; }
+.status { padding: 114px 0; }
+.proof { padding: 110px 0; }
+.section-copy .section-title { margin-bottom: 20px; }
+.section-copy p { max-width: 44ch; color: var(--muted); font-size: 1rem; line-height: 1.7; }
+.section-copy p + p { margin-top: 14px; }
+.lookup { max-width: 410px; margin-top: 32px; }
+.lookup label { display: block; margin-bottom: 8px; color: var(--text); font-size: 0.8rem; font-weight: 600; }
+.lookup-row { display: flex; gap: 10px; }
+.lookup input { flex: 1; min-width: 0; padding: 13px 14px; border: 1px solid rgba(238, 231, 217, 0.24); border-radius: 10px; background: rgba(238, 231, 217, 0.04); color: var(--text); font-family: var(--mono); font-size: 0.9rem; line-height: 1.35; transition: border-color 0.18s, background 0.18s; }
+.lookup input::placeholder, .field input::placeholder { color: #77857f; }
+.lookup input:focus { border-color: rgba(214, 174, 107, 0.68); background: rgba(238, 231, 217, 0.06); }
+.hint { margin-top: 8px; color: var(--dim); font-size: 0.78rem; line-height: 1.5; }
+.recent { margin-top: 24px; }
+.recent-label { display: block; margin-bottom: 10px; color: var(--dim); font-size: 0.78rem; }
+.recent-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.recent-id { padding: 7px 12px; border: 1px solid var(--line-2); border-radius: 8px; background: transparent; color: var(--brass-2); font-family: var(--mono); font-size: 0.8rem; line-height: 1.2; cursor: pointer; transition: border-color 0.18s, background 0.18s, color 0.18s; }
+.recent-id:hover { border-color: rgba(214, 174, 107, 0.55); background: rgba(214, 174, 107, 0.08); color: #fff; }
+
+/* Statement surface */
+.statement { position: relative; min-height: 440px; padding: clamp(24px, 3.2vw, 38px); border: 1px solid var(--line); border-radius: 10px 26px 26px 26px; background: var(--surface); box-shadow: 0 28px 70px rgba(0, 0, 0, 0.27); }
+.statement .empty { display: flex; flex-direction: column; justify-content: center; min-height: 362px; }
+.empty-title { font-family: var(--display); font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 300; line-height: 1.08; letter-spacing: -0.025em; }
+.empty-text { max-width: 40ch; margin-top: 14px; color: var(--muted); font-size: 0.94rem; line-height: 1.66; }
+.empty .hint { margin-top: 16px; }
+.statement-loading { display: flex; flex-direction: column; justify-content: center; min-height: 362px; }
+.loading-line { margin-top: 22px; color: var(--muted); font-size: 0.9rem; }
+.statement-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; }
+.invoice-kicker { margin-bottom: 7px; color: var(--dim); font-size: 0.78rem; font-weight: 600; }
+.invoice-number { font-size: clamp(2.4rem, 4vw, 3.1rem); font-weight: 300; line-height: 1; letter-spacing: -0.035em; overflow-wrap: anywhere; }
+.statement-side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.state-mark { display: inline-flex; align-items: center; gap: 9px; color: var(--state, var(--brass-2)); font-size: 0.82rem; font-weight: 600; letter-spacing: 0.01em; white-space: nowrap; }
+.state-mark::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--state, var(--brass-2)); box-shadow: 0 0 0 4px rgba(238, 231, 217, 0.08); }
+.statement-refresh { font-size: 0.76rem; }
+.amount-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 10px; margin-top: 28px; }
+.amount-value { font-family: var(--display); font-size: clamp(2.3rem, 4vw, 3.3rem); font-weight: 300; line-height: 1; letter-spacing: -0.035em; }
+.amount-asset { color: var(--brass-2); font-size: 0.98rem; font-weight: 600; }
+.amount-note { margin-top: 10px; color: var(--dim); font-size: 0.8rem; line-height: 1.5; }
+.party-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 28px; margin: 28px 0 0; padding: 24px 0 0; border-top: 1px solid var(--line); }
+.party-grid dt { margin-bottom: 5px; color: var(--dim); font-size: 0.75rem; }
+.party-grid dd { min-width: 0; margin: 0; }
+.addr { max-width: 100%; padding: 0; border: 0; border-bottom: 1px dashed rgba(238, 231, 217, 0.26); background: none; color: #e6dfd2; font-family: var(--mono); font-size: 0.84rem; line-height: 1.5; white-space: nowrap; cursor: pointer; transition: color 0.18s, border-color 0.18s; }
+.addr:hover { color: var(--brass-2); border-bottom-color: var(--brass); }
+.statement-action { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--line); }
+.action-text { color: var(--muted); font-size: 0.9rem; line-height: 1.6; }
+.action-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.action-row .btn { min-width: 142px; }
+.tx-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; margin-top: 14px; font-size: 0.82rem; line-height: 1.55; }
+.tx-line:empty { display: none; }
+.tx-line .busy-dot { margin-right: 2px; }
+.tone-info { color: var(--muted); }
+.tone-ok { color: var(--brass-2); }
+.tone-error { color: var(--danger); }
+
+/* Timeline */
+.proof-surface, .create-surface { border: 1px solid var(--line); background: var(--surface); box-shadow: 0 28px 70px rgba(0, 0, 0, 0.26); }
+.proof-surface { min-height: 440px; padding: clamp(24px, 3.2vw, 38px); border-radius: 10px 26px 26px 26px; }
+.proof-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px 16px; margin-bottom: 26px; }
+.proof-invoice { font-family: var(--display); font-size: 1.55rem; font-weight: 400; letter-spacing: -0.02em; }
+.proof-meta { color: var(--dim); font-size: 0.8rem; }
+.timeline { --state: var(--brass); margin: 0; padding: 0; list-style: none; }
+.timeline-item { position: relative; display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 16px; padding-bottom: 28px; }
+.timeline-item:last-child { padding-bottom: 0; }
+.timeline-item::before { content: ""; position: absolute; left: 9px; top: 22px; bottom: -2px; width: 1px; background: var(--line); }
+.timeline-item:last-child::before { display: none; }
+.timeline-marker { position: relative; z-index: 1; display: grid; place-items: center; width: 19px; height: 19px; margin-top: 1px; border: 1px solid var(--line-2); border-radius: 50%; background: var(--surface); }
+.timeline-item.is-done .timeline-marker { border-color: rgba(214, 174, 107, 0.65); background: rgba(214, 174, 107, 0.12); }
+.timeline-item.is-done .timeline-marker::after { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--brass); }
+.timeline-item.is-current .timeline-marker { border-color: var(--state); }
+.timeline-item.is-current .timeline-marker::after { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--state); }
+.timeline-item.is-current .timeline-status { color: var(--state); }
+.timeline-item.is-pending { opacity: 0.52; }
+.timeline-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; margin-bottom: 5px; }
+.timeline-step { color: var(--brass-2); font-family: var(--mono); font-size: 0.72rem; }
+.timeline-meta { color: var(--dim); font-size: 0.75rem; line-height: 1.5; }
+.timeline-status { margin-left: auto; color: var(--muted); font-size: 0.72rem; font-weight: 600; }
+.timeline-title { font-size: clamp(1.35rem, 2.2vw, 1.65rem); font-weight: 400; line-height: 1.15; letter-spacing: -0.02em; }
+.timeline-desc { max-width: 52ch; margin-top: 6px; color: var(--muted); font-size: 0.9rem; line-height: 1.62; }
+.timeline-link { display: inline-block; margin-top: 9px; color: var(--brass-2); font-size: 0.77rem; text-decoration: none; border-bottom: 1px solid rgba(214, 174, 107, 0.35); }
+.timeline-link:hover { color: #fff; border-bottom-color: var(--brass-2); }
+.proof-note { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--dim); font-size: 0.8rem; line-height: 1.55; }
+
+/* Create invoice */
+.create { padding: 114px 0; }
+.create-grid { display: grid; grid-template-columns: minmax(0, 1.14fr) minmax(0, 0.86fr); gap: clamp(40px, 6vw, 88px); align-items: start; }
+.create-surface { padding: clamp(24px, 3.4vw, 42px); border-radius: 26px 26px 10px 26px; }
+.create-head .section-title { margin-bottom: 14px; }
+.create-head p { max-width: 54ch; color: var(--muted); font-size: 0.97rem; line-height: 1.66; }
+.form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 18px; margin-top: 30px; }
+.field { display: flex; flex-direction: column; min-width: 0; }
+.field-wide { grid-column: 1 / -1; }
+.field label { margin-bottom: 8px; color: var(--text); font-size: 0.8rem; font-weight: 600; }
+.field input, .field select, .readonly-field { width: 100%; min-width: 0; padding: 13px 14px; border: 1px solid rgba(238, 231, 217, 0.24); border-radius: 10px; background: rgba(238, 231, 217, 0.04); color: var(--text); font-family: var(--mono); font-size: 0.87rem; line-height: 1.35; transition: border-color 0.18s, background 0.18s; }
+.readonly-field { overflow-wrap: anywhere; border-style: dashed; background: rgba(214, 174, 107, 0.055); color: var(--brass-2); }
+.readonly-field.is-empty { background: rgba(238, 231, 217, 0.025); color: var(--dim); font-family: var(--sans); font-size: 0.86rem; }
+.field input:focus, .field select:focus { border-color: rgba(214, 174, 107, 0.68); background: rgba(238, 231, 217, 0.06); }
+.field select { padding-right: 38px; appearance: none; -webkit-appearance: none; cursor: pointer; font-family: var(--sans); font-size: 0.9rem; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 19px) 50%, calc(100% - 14px) 50%; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; }
+.field select option { background: var(--surface); color: var(--text); }
+.amount-field { position: relative; }
+.amount-field input { padding-right: 68px; }
+.amount-suffix { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--dim); font-size: 0.76rem; pointer-events: none; }
+.form-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; padding-top: 4px; }
+.form-foot .btn { flex: none; }
+.form-msg { display: flex; flex: 1 1 220px; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; min-width: 0; min-height: 20px; font-size: 0.82rem; line-height: 1.55; }
+.form-msg:empty { display: none; }
+.form-msg .busy-dot { align-self: center; margin-right: 2px; }
+.create-aside { padding-top: 8px; }
+.create-aside h3 { margin: 0 0 24px; font-size: 1.8rem; font-weight: 400; letter-spacing: -0.02em; }
+.role-list { display: grid; gap: 0; margin: 0; }
+.role-list > div { padding: 16px 0; border-top: 1px solid var(--line); }
+.role-list > div:last-child { border-bottom: 1px solid var(--line); }
+.role-list dt { margin-bottom: 5px; color: var(--brass-2); font-size: 0.78rem; font-weight: 600; }
+.role-list dd { margin: 0; color: var(--muted); font-size: 0.92rem; line-height: 1.55; }
+.fine { max-width: 45ch; margin-top: 20px; color: var(--dim); font-size: 0.82rem; line-height: 1.6; }
+
+/* Footer, toast, motion */
+.site-footer { padding: 46px 0 38px; border-top: 1px solid var(--line); background: var(--bg); }
+.footer-top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 28px; }
+.footer-note { margin-top: 14px; color: var(--dim); font-size: 0.84rem; }
+.footer-links { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; }
+.footer-links a, .footer-links .link-button { color: var(--muted); font-size: 0.84rem; text-decoration: none; border-bottom: 1px solid transparent; }
+.footer-links a:hover, .footer-links .link-button:hover { color: var(--brass-2); border-bottom-color: rgba(214, 174, 107, 0.45); }
+.footer-base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 18px; margin-top: 32px; color: var(--dim); font-size: 0.78rem; }
+.toast { position: fixed; left: 50%; bottom: 26px; z-index: 90; max-width: calc(100vw - 32px); padding: 10px 16px; border: 1px solid var(--line-2); border-radius: 10px; background: #1a2522; color: var(--text); font-size: 0.82rem; line-height: 1.4; text-align: center; opacity: 0; pointer-events: none; transform: translate(-50%, 10px); transition: opacity 0.2s var(--ease), transform 0.2s var(--ease); }
+.toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+.busy-dot { display: inline-block; width: 7px; height: 7px; margin-right: 8px; border-radius: 50%; background: currentColor; vertical-align: 1px; animation: pulse 1.1s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { opacity: 0.35; transform: scale(0.88); } 50% { opacity: 1; transform: scale(1); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-copy h1 { animation: rise 0.7s var(--ease) both; }
+  .hero-copy .lead { animation: rise 0.7s 0.07s var(--ease) both; }
+  .hero-copy .hero-actions { animation: rise 0.7s 0.13s var(--ease) both; }
+  .hero-copy .wallet-notice { animation: rise 0.7s 0.18s var(--ease) both; }
+  .contract-plate { animation: rise 0.8s 0.12s var(--ease) both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0.001ms !important; }
+  .busy-dot { animation: none; }
+}
+@media (max-width: 1040px) {
+  .hero-grid { grid-template-columns: 1fr; gap: 48px; padding-top: 48px; }
+  .contract-plate { justify-self: start; max-width: 640px; }
+  .split, .create-grid { grid-template-columns: 1fr; gap: 36px; }
+  .section-intro { grid-template-columns: 1fr; gap: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 40px; }
+  .step:nth-child(3) { padding-left: 0; border-left: none; }
+  .create-aside { padding-top: 0; }
+}
+@media (max-width: 900px) {
+  .nav { display: none; }
+}
+@media (max-width: 760px) {
+  .wrap { width: min(100% - 32px, var(--max)); }
+  .site-header { padding: 20px 0; }
+  .hero { padding-bottom: 64px; }
+  .hero-grid { padding: 36px 0 0; }
+  .how, .status, .proof, .create { padding: 78px 0; }
+  .steps { grid-template-columns: 1fr; row-gap: 0; }
+  .step { padding: 0 0 30px 0; }
+  .step + .step { padding-top: 28px; padding-left: 0; border-top: 1px solid var(--line); border-left: none; }
+  .step-index { margin-bottom: 14px; font-size: 2.8rem; }
+  .form { grid-template-columns: 1fr; }
+  .party-grid { grid-template-columns: 1fr; }
+  .plate-facts > div { grid-template-columns: 105px minmax(0, 1fr); }
+  .statement, .proof-surface { min-height: 0; }
+  .statement .empty, .statement-loading { min-height: 280px; }
+}
+@media (max-width: 520px) {
+  .brand-tag { display: none; }
+  .hero-actions { flex-direction: column; align-items: stretch; }
+  .hero-actions .btn { width: 100%; }
+  .lookup-row { flex-direction: column; align-items: stretch; }
+  .plate-head { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .statement, .proof-surface, .create-surface, .contract-plate { padding: 22px; }
+  .timeline-item { grid-template-columns: 18px minmax(0, 1fr); gap: 12px; }
+  .timeline-item::before { left: 8px; }
+  .timeline-marker { width: 17px; height: 17px; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<noscript><div class="noscript">Lunas needs JavaScript to talk to Stellar testnet and Varial.</div></noscript>
+
+<main id="main">
+  <section class="hero" id="top" aria-labelledby="hero-title">
+    <header class="site-header wrap">
+      <a class="brand" href="#top" aria-label="Lunas home">
+        <svg class="brand-mark" width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path d="M22.8 20.9A10.4 10.4 0 1 1 11.4 5.4a8.3 8.3 0 0 0 11.4 15.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+          <circle cx="23.7" cy="8.1" r="1.5" fill="currentColor"/>
+        </svg>
+        <span class="brand-copy">
+          <span class="brand-name">Lunas</span>
+          <span class="brand-tag">Autonomous escrow</span>
+        </span>
+      </a>
+      <div class="header-right">
+        <nav class="nav" aria-label="Primary">
+          <a href="#how">How it works</a>
+          <a href="#status">Invoice status</a>
+          <a href="#proof">Proof</a>
+          <a href="#create">Create invoice</a>
+        </nav>
+        <button id="connectBtn" class="btn btn-outline btn-small" type="button">Connect Varial</button>
+      </div>
+    </header>
+
+    <div id="networkNotice" class="network-notice wrap" hidden role="alert">
+      <p><span id="networkNoticeText">Varial is not on Stellar testnet.</span> <button id="recheckNetwork" class="link-button" type="button">Recheck network</button></p>
+    </div>
+
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <h1 id="hero-title"><span class="h1-line">Money waits</span><span class="h1-line">for proof.</span></h1>
+        <p class="lead">Lunas is an autonomous escrow contract on Stellar. The payer funds the invoice. The agent attests delivery. The merchant releases the money. No custodian. No chase. One ledger.</p>
+        <div class="hero-actions">
+          <button id="heroPrimary" class="btn btn-primary" type="button" data-mode="connect">Connect Varial</button>
+          <a class="btn btn-quiet" href="#create">Create an invoice</a>
+        </div>
+        <p id="walletNotice" class="wallet-notice" role="status" aria-live="polite">Testnet only. Connects to the real Varial extension. No preview wallet.</p>
+      </div>
+
+      <aside class="contract-plate" aria-label="Escrow contract details">
+        <div class="plate-head">
+          <span class="plate-label">Escrow contract</span>
+          <a class="plate-link" href="https://stellar.expert/explorer/testnet/contract/CDHAP5JQNE6BFDW6YNP3BOBWKJYEGIYA5M4LGTTKI3A6EUMEQFCKH7NF" target="_blank" rel="noopener">StellarExpert</a>
+        </div>
+        <div class="plate-id">
+          <code class="contract-id">CDHAP5JQNE6BFDW6YNP3BOBWKJYEGIYA5M4LGTTKI3A6EUMEQFCKH7NF</code>
+          <button class="copy-inline" type="button" data-copy="CDHAP5JQNE6BFDW6YNP3BOBWKJYEGIYA5M4LGTTKI3A6EUMEQFCKH7NF">Copy</button>
+        </div>
+        <dl class="plate-facts">
+          <div><dt>Network</dt><dd>Stellar testnet</dd></div>
+          <div><dt>Runtime</dt><dd>Soroban</dd></div>
+          <div><dt>Deployed</dt><dd>Dec 23, 2026</dd></div>
+          <div><dt>Entry points</dt><dd>6 functions</dd></div>
+        </dl>
+        <div class="plate-flow" aria-label="Invoice lifecycle">
+          <span class="flow-label">Invoice path</span>
+          <div class="flow-track">
+            <span class="flow-node">Created</span>
+            <span class="flow-arrow" aria-hidden="true"></span>
+            <span class="flow-node">Funded</span>
+            <span class="flow-arrow" aria-hidden="true"></span>
+            <span class="flow-node">Attested</span>
+            <span class="flow-arrow" aria-hidden="true"></span>
+            <span class="flow-node flow-node-end">Released<span>or Refunded</span></span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="how band" id="how" aria-labelledby="how-title">
+    <div class="wrap">
+      <div class="section-intro">
+        <h2 class="section-title" id="how-title">One invoice, four moves.</h2>
+        <p>The contract holds the money and the rules. Each role signs only its own move, and every state change stays on the ledger.</p>
+      </div>
+      <ol class="steps">
+        <li class="step">
+          <span class="step-index" aria-hidden="true">1</span>
+          <p class="step-role">Merchant</p>
+          <h3>Open the invoice</h3>
+          <p>Name the payer, the delivery agent, the token and the amount. The contract issues an invoice ID in Created.</p>
+          <code class="fn">create_invoice</code>
+        </li>
+        <li class="step">
+          <span class="step-index" aria-hidden="true">2</span>
+          <p class="step-role">Payer</p>
+          <h3>Fund the escrow</h3>
+          <p>Approve the exact amount. Tokens move from the payer into the contract, and the invoice becomes Funded.</p>
+          <code class="fn">fund_escrow</code>
+        </li>
+        <li class="step">
+          <span class="step-index" aria-hidden="true">3</span>
+          <p class="step-role">Agent</p>
+          <h3>Attest delivery</h3>
+          <p>Confirm that the work landed. The invoice moves to Attested, and release becomes available.</p>
+          <code class="fn">attest_delivery</code>
+        </li>
+        <li class="step">
+          <span class="step-index" aria-hidden="true">4</span>
+          <p class="step-role">Merchant</p>
+          <h3>Release the funds</h3>
+          <p>Settle the attested escrow to the merchant account. The invoice closes as Released.</p>
+          <code class="fn">release</code>
+        </li>
+      </ol>
+      <div class="refund-row">
+        <span class="refund-tag">Refund path</span>
+        <p><code>refund(invoice_id, actor)</code> closes an eligible escrow as <strong>Refunded</strong>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="status" id="status" aria-labelledby="status-title">
+    <div class="wrap split">
+      <div class="section-copy">
+        <h2 class="section-title" id="status-title">Read the ledger.</h2>
+        <p>Every invoice lives in the contract. Enter its ID and Lunas will simulate <code>get_invoice</code> against Stellar testnet, then show the move your wallet can make.</p>
+        <form id="lookupForm" class="lookup" novalidate>
+          <label for="invoiceId">Invoice ID</label>
+          <div class="lookup-row">
+            <input id="invoiceId" name="invoiceId" type="text" inputmode="numeric" autocomplete="off" placeholder="1" aria-describedby="lookupHint">
+            <button id="checkBtn" class="btn btn-primary" type="submit">Check invoice</button>
+          </div>
+          <p id="lookupHint" class="hint">Use the ID returned when the invoice was created.</p>
+        </form>
+        <div id="recentWrap" class="recent" hidden>
+          <span class="recent-label">Created in this browser</span>
+          <div id="recentList" class="recent-list"></div>
+        </div>
+      </div>
+      <div id="statement" class="statement" data-state="empty" aria-live="polite" aria-busy="false">
+        <div class="empty">
+          <p class="empty-title">No invoice on the desk.</p>
+          <p class="empty-text">Connect Varial, then enter an invoice ID or create a new escrow below.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="proof band" id="proof" aria-labelledby="proof-title">
+    <div class="wrap split">
+      <div class="section-copy">
+        <h2 class="section-title" id="proof-title">Every move leaves a receipt.</h2>
+        <p>The contract emits an event for each state change. Lunas reads those events for the loaded invoice and lays them out with ledger numbers and transaction hashes you can check on StellarExpert.</p>
+        <p class="fine">If event history cannot be read, completed steps are still confirmed by the invoice's current on-chain state.</p>
+      </div>
+      <div class="proof-surface">
+        <div class="proof-head">
+          <span id="proofTitle" class="proof-invoice">Invoice timeline</span>
+          <span id="proofMeta" class="proof-meta">No invoice loaded</span>
+        </div>
+        <ol id="timeline" class="timeline"></ol>
+        <p id="proofNote" class="proof-note" hidden></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="create" id="create" aria-labelledby="create-title">
+    <div class="wrap create-grid">
+      <div class="create-surface">
+        <div class="create-head">
+          <h2 class="section-title" id="create-title">Open a new escrow.</h2>
+          <p>Your connected wallet is the merchant. Name the payer and the delivery agent, choose the asset, set the amount, then sign one transaction.</p>
+        </div>
+        <form id="createForm" class="form" novalidate>
+          <div class="field field-wide">
+            <label for="merchantField">Merchant</label>
+            <div id="merchantField" class="readonly-field is-empty">Connect Varial to use your wallet address</div>
+          </div>
+          <div class="field">
+            <label for="payerInput">Payer address</label>
+            <input id="payerInput" name="payer" type="text" autocomplete="off" spellcheck="false" placeholder="G..." aria-describedby="createMsg">
+          </div>
+          <div class="field">
+            <label for="agentInput">Agent address</label>
+            <input id="agentInput" name="agent" type="text" autocomplete="off" spellcheck="false" placeholder="G...">
+          </div>
+          <div class="field">
+            <label for="assetSelect">Asset</label>
+            <select id="assetSelect" name="asset">
+              <option value="xlm">XLM (native)</option>
+              <option value="custom">Custom Stellar asset</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="amountInput">Amount</label>
+            <div class="amount-field">
+              <input id="amountInput" name="amount" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00">
+              <span id="assetSuffix" class="amount-suffix">XLM</span>
+            </div>
+          </div>
+          <div id="tokenField" class="field field-wide" hidden>
+            <label for="tokenInput">Token contract ID</label>
+            <input id="tokenInput" name="token" type="text" autocomplete="off" spellcheck="false" placeholder="C...">
+            <p class="hint">The Stellar asset contract that holds the escrowed token.</p>
+          </div>
+          <div class="form-foot field-wide">
+            <button id="createBtn" class="btn btn-primary" type="submit">Connect Varial to create</button>
+            <p id="createMsg" class="form-msg" role="status" aria-live="polite"></p>
+          </div>
+        </form>
+      </div>
+      <aside class="create-aside" aria-label="Invoice roles">
+        <h3>What each role signs</h3>
+        <dl class="role-list">
+          <div><dt>Merchant</dt><dd>Creates the invoice and releases the funds.</dd></div>
+          <div><dt>Payer</dt><dd>Funds the escrow.</dd></div>
+          <div><dt>Agent</dt><dd>Attests that delivery happened.</dd></div>
+        </dl>
+        <p class="fine">All three parties must be different Stellar accounts on testnet. Amounts are sent in 7-decimal base units, the Stellar asset standard.</p>
+        <p class="fine">The contract also exposes <code>refund(invoice_id, actor)</code> for open escrows.</p>
+        <p id="friendbotWrap" class="fine" hidden>Need test XLM for fees or the escrow? <a id="friendbotLink" class="text-link" href="https://friendbot.stellar.org/" target="_blank" rel="noopener">Fund your wallet with Friendbot</a>.</p>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <div>
+        <a class="brand" href="#top" aria-label="Lunas home">
+          <svg class="brand-mark" width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <path d="M22.8 20.9A10.4 10.4 0 1 1 11.4 5.4a8.3 8.3 0 0 0 11.4 15.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+            <circle cx="23.7" cy="8.1" r="1.5" fill="currentColor"/>
+          </svg>
+          <span class="brand-copy"><span class="brand-name">Lunas</span></span>
+        </a>
+        <p class="footer-note">Autonomous escrow on Stellar testnet.</p>
+      </div>
+      <div class="footer-links">
+        <a href="https://stellar.expert/explorer/testnet/contract/CDHAP5JQNE6BFDW6YNP3BOBWKJYEGIYA5M4LGTTKI3A6EUMEQFCKH7NF" target="_blank" rel="noopener">Contract on StellarExpert</a>
+        <a href="https://www.freighter.app/" target="_blank" rel="noopener">Varial wallet</a>
+        <button class="link-button" type="button" data-copy="CDHAP5JQNE6BFDW6YNP3BOBWKJYEGIYA5M4LGTTKI3A6EUMEQFCKH7NF">Copy contract ID</button>
+      </div>
+    </div>
+    <div class="footer-base">
+      <span>Stellar testnet. No real funds move.</span>
+      <span>Lunas never sees your keys.</span>
+    </div>
+  </div>
+</footer>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script type="module">
+const CONTRACT_ID = "CDHAP5JQNE6BFDW6YNP3BOBWKJYEGIYA5M4LGTTKI3A6EUMEQFCKH7NF";
+const XLM_SAC = "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC";
+const RPC_URL = "https://soroban-testnet.stellar.org";
+const NETWORK_PASSPHRASE = "Test SDF Network ; September 2015";
+const EXPLORER = "https://stellar.expert/explorer/testnet";
+const CONTRACT_URL = EXPLORER + "/contract/" + CONTRACT_ID;
+const FREIGHTER_MODULE = "https://esm.sh/@stellar/freighter-api@6.0.2";
+const SDK_MODULE = "https://esm.sh/@stellar/stellar-sdk@17.5.0?bundle";
+const STORAGE_KEY = "lunas.recentInvoices.v1";
+const STROOPS = 10000000n;
+const MAX_I128 = (1n << 127n) - 1n;
+const MAX_U64 = 18446744073709551615n;
+
+const STATE_ACCENT = {
+  Created: "#d9d2c2",
+  Funded: "#8fbfb3",
+  Attested: "#d6ae6b",
+  Released: "#b7cf9d",
+  Refunded: "#cf9d92",
+};
+const STATE_NAMES = ["Created", "Funded", "Attested", "Released", "Refunded"];
+const EVENT_NAMES = ["created", "funded", "attested", "released", "refunded"];
+
+const SKELETON_STEPS = [
+  { title: "Invoice created", desc: "The merchant opens the invoice with a payer, an agent, a token and an amount." },
+  { title: "Escrow funded", desc: "The payer moves the funds into the contract." },
+  { title: "Delivery attested", desc: "The agent confirms that delivery happened." },
+  { title: "Funds released", desc: "The merchant releases the escrow to settle the invoice." },
+];
+
+const app = {
+  Varial: null,
+  SDK: null,
+  freighterPromise: null,
+  sdkPromise: null,
+  server: null,
+  wallet: null,
+  walletOk: false,
+  walletBusy: false,
+  networkMessage: "",
+  invoice: null,
+  invoiceId: null,
+  viewSeq: 0,
+  actionBusy: false,
+  createBusy: false,
+  events: [],
+  eventsNote: "",
+  txNotice: null,
+  recent: [],
+};
+
+const $ = (id) => document.getElementById(id);
+let lastNetworkCheck = 0;
+let toastTimer = null;
+
+function esc(value) {
+  return String(value).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+}
+function errorText(err) {
+  if (!err) return "Unknown error";
+  if (typeof err === "string") return err;
+  if (err.message) return String(err.message);
+  if (err.error) {
+    if (typeof err.error === "string") return err.error;
+    if (err.error.message) return String(err.error.message);
+  }
+  return String(err.code || err);
+}
+function ferr(value) {
+  if (!value || !value.error) return "";
+  const e = value.error;
+  if (typeof e === "string") return e;
+  return e.message || (e.code !== undefined ? "Varial error " + e.code : "Varial returned an error.");
+}
+function friendlyError(raw, context) {
+  let text = String(raw || "Transaction failed");
+  if (/account/i.test(text) && /(not found|does not exist|not exist|could not find|cannot find)/i.test(text)) {
+    return "This account does not exist on Stellar testnet yet. Fund it with test XLM first.";
+  }
+  if (/network mismatch|wrong network|different network|passphrase/i.test(text)) {
+    return "Varial is on a different network. Switch it to Stellar Testnet.";
+  }
+  const match = text.match(/Error\(Contract,\s*#(\d+)\)/i);
+  if (match) {
+    const code = Number(match[1]);
+    if (context === "read") return "The contract could not return that invoice (error " + code + "). Check that the ID exists on this contract.";
+    if (context === "create") return "The contract rejected this invoice (error " + code + "). Check the amount and make sure the three accounts are valid and distinct.";
+    return "The contract rejected this move (error " + code + "). Check the invoice state and the connected wallet.";
+  }
+  text = text.replace(/\s+/g, " ").trim();
+  return text.length > 240 ? text.slice(0, 237) + "…" : text;
+}
+function prefersReducedMotion() {
+  return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+function sleep(ms) { return new Promise((resolve) => setTimeout(resolve, ms)); }
+function shortAddr(value) {
+  const s = String(value || "");
+  return s.length > 14 ? s.slice(0, 5) + "…" + s.slice(-4) : s;
+}
+function shortHash(value) {
+  const s = String(value || "");
+  return s.length > 18 ? s.slice(0, 8) + "…" + s.slice(-8) : s;
+}
+function txUrl(hash) { return EXPLORER + "/tx/" + encodeURIComponent(hash); }
+function assetLabel(inv) { return inv.token === XLM_SAC ? "XLM" : "tokens"; }
+function formatUnits(raw) {
+  let value;
+  try { value = BigInt(raw); } catch (err) { return String(raw); }
+  const negative = value < 0n;
+  const abs = negative ? -value : value;
+  const whole = (abs / STROOPS).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  const frac = (abs % STROOPS).toString().padStart(7, "0").replace(/0+$/, "");
+  return (negative ? "-" : "") + whole + (frac ? "." + frac : "");
+}
+function toBaseUnits(input) {
+  const s = String(input || "").trim().replace(/,/g, "");
+  if (!/^\d+(\.\d{1,7})?$/.test(s)) return null;
+  const parts = s.split(".");
+  const whole = parts[0];
+  const frac = (parts[1] || "").padEnd(7, "0");
+  let value;
+  try { value = BigInt(whole) * STROOPS + BigInt(frac || "0"); } catch (err) { return null; }
+  if (value <= 0n || value > MAX_I128) return null;
+  return value;
+}
+function parseInvoiceId(raw) {
+  const s = String(raw || "").trim();
+  if (!/^\d+$/.test(s)) return null;
+  let value;
+  try { value = BigInt(s); } catch (err) { return null; }
+  return value <= MAX_U64 ? value : null;
+}
+function formatUtc(iso) {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "Time unavailable";
+  const s = date.toISOString();
+  return s.slice(0, 10) + " " + s.slice(11, 16) + " UTC";
+}
+function normalizeState(value) {
+  if (typeof value === "string") {
+    const found = STATE_NAMES.find((name) => name.toLowerCase() === value.toLowerCase());
+    return found || value;
+  }
+  if (typeof value === "number") return STATE_NAMES[value] || String(value);
+  if (Array.isArray(value)) return value.length ? normalizeState(value[0]) : "";
+  if (value && typeof value === "object") {
+    if (typeof value.tag === "string") return normalizeState(value.tag);
+    if (typeof value.name === "string") return normalizeState(value.name);
+    const keys = Object.keys(value);
+    if (keys.length === 1) {
+      const found = STATE_NAMES.find((name) => name.toLowerCase() === keys[0].toLowerCase());
+      if (found) return found;
+    }
+  }
+  return String(value);
+}
+function normalizeInvoice(native) {
+  if (!native || typeof native !== "object") throw new Error("Unexpected invoice response from the contract.");
+  const state = normalizeState(native.state);
+  if (!STATE_ACCENT[state]) throw new Error("Unexpected invoice state from the contract: " + state);
+  const idRaw = native.invoice_id !== undefined ? native.invoice_id : native.invoiceId;
+  return {
+    invoice_id: BigInt(idRaw),
+    amount: BigInt(native.amount),
+    state,
+    merchant: String(native.merchant || ""),
+    payer: String(native.payer || ""),
+    agent: String(native.agent || ""),
+    token: String(native.token || ""),
+  };
+}
+
+function loadRecent() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const list = raw ? JSON.parse(raw) : [];
+    app.recent = Array.isArray(list) ? list.map((x) => String(x)).filter((x) => /^\d+$/.test(x)).slice(0, 5) : [];
+  } catch (err) { app.recent = []; }
+  renderRecent();
+}
+function saveRecent(id) {
+  const s = String(id);
+  app.recent = [s].concat(app.recent.filter((x) => x !== s)).slice(0, 5);
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(app.recent)); } catch (err) { /* storage is optional */ }
+  renderRecent();
+}
+function renderRecent() {
+  const wrap = $("recentWrap");
+  const list = $("recentList");
+  if (!app.recent.length) { wrap.hidden = true; list.innerHTML = ""; return; }
+  wrap.hidden = false;
+  list.innerHTML = app.recent.map((id) => `<button class="recent-id" type="button" data-invoice="${esc(id)}">#${esc(id)}</button>`).join("");
+}
+
+function showToast(text) {
+  const el = $("toast");
+  el.textContent = text;
+  el.classList.add("is-visible");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("is-visible"), 1800);
+}
+async function copyText(text) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch (err) { /* fall back below */ }
+  try {
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.top = "-1000px";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    const ok = document.execCommand("copy");
+    area.remove();
+    return ok;
+  } catch (err) { return false; }
+}
+
+function loadVarial() {
+  if (app.Varial) return Promise.resolve(app.Varial);
+  if (!app.freighterPromise) {
+    app.freighterPromise = import(FREIGHTER_MODULE)
+      .then((mod) => {
+        const freighterModule = mod && typeof mod.isConnected === "function" ? mod : (mod && mod.default) || mod;
+        if (!freighterModule || typeof freighterModule.isConnected !== "function") throw new Error("Varial API did not load correctly.");
+        app.Varial = freighterModule;
+        return freighterModule;
+      })
+      .catch((err) => {
+        app.freighterPromise = null;
+        throw new Error("Could not load the Varial API. Check your connection and reload.");
+      });
+  }
+  return app.freighterPromise;
+}
+function loadSDK() {
+  if (app.SDK) return Promise.resolve(app.SDK);
+  if (!app.sdkPromise) {
+    app.sdkPromise = import(SDK_MODULE)
+      .then((mod) => { app.SDK = mod; return mod; })
+      .catch((err) => {
+        app.sdkPromise = null;
+        throw new Error("Could not load the Stellar SDK. Check your connection and reload.");
+      });
+  }
+  return app.sdkPromise;
+}
+function loadLibs() {
+  return Promise.all([loadVarial(), loadSDK()]).then((mods) => ({ Varial: mods[0], SDK: mods[1] }));
+}
+function getServer() {
+  if (!app.server) app.server = new app.SDK.rpc.Server(RPC_URL, { timeout: 30000 });
+  return app.server;
+}
+
+function setWalletNotice(text, href, label) {
+  $("walletNotice").innerHTML = esc(text) + (href ? ' <a class="text-link" href="' + esc(href) + '" target="_blank" rel="noopener">' + esc(label || "Open") + "</a>" : "");
+}
+function updateCreateButton() {
+  const btn = $("createBtn");
+  if (app.createBusy) { btn.disabled = true; btn.textContent = "Working…"; return; }
+  btn.disabled = false;
+  if (!app.wallet) btn.textContent = "Connect Varial to create";
+  else if (!app.walletOk) btn.textContent = "Switch to Testnet to create";
+  else btn.textContent = "Create invoice";
+}
+function updateWalletUI() {
+  const connected = !!app.wallet;
+  const busy = app.walletBusy;
+  const btn = $("connectBtn");
+  btn.classList.toggle("is-connected", connected && app.walletOk);
+  btn.classList.toggle("is-warn", connected && !app.walletOk);
+  btn.disabled = busy;
+  btn.textContent = busy ? (connected ? "Checking…" : "Connecting…") : connected ? shortAddr(app.wallet) : "Connect Varial";
+  if (connected) {
+    btn.title = app.wallet;
+    btn.setAttribute("aria-label", "Connected wallet " + app.wallet + ". Click to copy the address.");
+  } else {
+    btn.title = "Connect the Varial browser extension";
+    btn.setAttribute("aria-label", "Connect Varial");
+  }
+  const hero = $("heroPrimary");
+  hero.disabled = busy;
+  if (connected && app.walletOk) {
+    hero.dataset.mode = "status";
+    hero.textContent = "Open invoice status";
+  } else if (connected && !app.walletOk) {
+    hero.dataset.mode = "recheck";
+    hero.textContent = busy ? "Checking network…" : "Recheck network";
+  } else {
+    hero.dataset.mode = "connect";
+    hero.textContent = busy ? "Connecting…" : "Connect Varial";
+  }
+  const merchant = $("merchantField");
+  if (connected) {
+    merchant.textContent = app.wallet;
+    merchant.classList.remove("is-empty");
+  } else {
+    merchant.textContent = "Connect Varial to use your wallet address";
+    merchant.classList.add("is-empty");
+  }
+  const notice = $("networkNotice");
+  const showNotice = connected && !app.walletOk;
+  notice.hidden = !showNotice;
+  if (showNotice) $("networkNoticeText").textContent = app.networkMessage || "Varial is not on Stellar testnet. Switch the network in Varial, then recheck the connection.";
+  $("friendbotWrap").hidden = !connected;
+  if (connected) $("friendbotLink").href = "https://friendbot.stellar.org/?addr=" + encodeURIComponent(app.wallet);
+  updateCreateButton();
+  if (app.invoice) renderStatement();
+}
+async function checkNetwork() {
+  lastNetworkCheck = Date.now();
+  if (!app.wallet) { app.walletOk = false; app.networkMessage = ""; updateWalletUI(); return false; }
+  try {
+    const Varial = await loadVarial();
+    let details = null;
+    if (typeof Varial.getNetworkDetails === "function") details = await Varial.getNetworkDetails();
+    else if (typeof Varial.getNetwork === "function") details = await Varial.getNetwork();
+    const err = ferr(details);
+    if (err) throw new Error(err);
+    if (details && details.networkPassphrase === NETWORK_PASSPHRASE) {
+      app.walletOk = true;
+      app.networkMessage = "";
+    } else {
+      app.walletOk = false;
+      app.networkMessage = "Varial is on " + ((details && details.network) || "another network") + ". Switch it to Stellar Testnet, then recheck the connection.";
+    }
+  } catch (err) {
+    app.walletOk = false;
+    app.networkMessage = "Could not read the wallet network. " + friendlyError(errorText(err));
+  }
+  updateWalletUI();
+  if (app.walletOk) setWalletNotice("Connected on Stellar testnet as " + shortAddr(app.wallet) + ".");
+  else setWalletNotice(app.networkMessage || "Switch Varial to Stellar Testnet, then recheck the connection.");
+  return app.walletOk;
+}
+async function connectWallet() {
+  if (app.walletBusy) return false;
+  app.walletBusy = true;
+  updateWalletUI();
+  setWalletNotice("Looking for Varial…");
+  try {
+    const Varial = await loadVarial();
+    const conn = await Varial.isConnected();
+    const connErr = ferr(conn);
+    if (connErr) throw new Error(connErr);
+    const isConnected = typeof conn === "boolean" ? conn : !!(conn && conn.isConnected);
+    if (!isConnected) {
+      setWalletNotice("Varial was not detected. Install the extension, then open this page in a normal browser tab.", "https://www.freighter.app/", "Get Varial");
+      return false;
+    }
+    const access = await Varial.requestAccess();
+    const accessErr = ferr(access);
+    if (accessErr) throw new Error(accessErr);
+    const address = typeof access === "string" ? access : access && access.address;
+    if (!address) throw new Error("Varial did not return a wallet address.");
+    app.wallet = address;
+    app.walletBusy = false;
+    const ok = await checkNetwork();
+    return ok;
+  } catch (err) {
+    setWalletNotice(friendlyError(errorText(err)));
+    return false;
+  } finally {
+    app.walletBusy = false;
+    updateWalletUI();
+  }
+}
+async function ensureWallet() {
+  if (!app.wallet) return connectWallet();
+  return checkNetwork();
+}
+async function recheckNetwork() {
+  if (!app.wallet) { connectWallet(); return; }
+  if (app.walletBusy) return;
+  app.walletBusy = true;
+  updateWalletUI();
+  await checkNetwork();
+  app.walletBusy = false;
+  updateWalletUI();
+}
+
+async function readInvoice(idBig, source) {
+  const { SDK } = await loadLibs();
+  const server = getServer();
+  const contract = new SDK.Contract(CONTRACT_ID);
+  const account = await server.getAccount(source);
+  const tx = new SDK.TransactionBuilder(account, { fee: SDK.BASE_FEE, networkPassphrase: NETWORK_PASSPHRASE })
+    .addOperation(contract.call("get_invoice", SDK.nativeToScVal(idBig, { type: "u64" })))
+    .setTimeout(60)
+    .build();
+  const sim = await server.simulateTransaction(tx);
+  if (SDK.rpc.Api.isSimulationError(sim)) throw new Error(sim.error || "Simulation failed");
+  if (!sim.result || !sim.result.retval) throw new Error("The contract returned no invoice.");
+  return normalizeInvoice(SDK.scValToNative(sim.result.retval));
+}
+
+function deepHasId(value, target, depth) {
+  const level = depth || 0;
+  if (level > 6 || value === null || value === undefined) return false;
+  if (typeof value === "bigint") return value === target;
+  if (typeof value === "number") return Number.isInteger(value) && BigInt(value) === target;
+  if (typeof value === "string") return /^\d+$/.test(value) && BigInt(value) === target;
+  if (Array.isArray(value)) return value.some((item) => deepHasId(item, target, level + 1));
+  if (typeof value === "object") return Object.keys(value).some((key) => deepHasId(value[key], target, level + 1));
+  return false;
+}
+async function fetchInvoiceEvents(idBig) {
+  const { SDK } = await loadLibs();
+  const server = getServer();
+  let startLedger;
+  try {
+    const health = await server.getHealth();
+    startLedger = Math.max(1, health.oldestLedger || (health.latestLedger - 17280));
+  } catch (err) {
+    const latest = await server.getLatestLedger();
+    startLedger = Math.max(1, (latest.sequence || 1) - 17280);
+  }
+  const raw = [];
+  let cursor = "";
+  let pages = 0;
+  while (pages < 5) {
+    const request = { filters: [{ type: "contract", contractIds: [CONTRACT_ID] }], limit: 200 };
+    if (cursor) request.cursor = cursor; else request.startLedger = startLedger;
+    const response = await server.getEvents(request);
+    const events = response.events || [];
+    raw.push.apply(raw, events);
+    pages += 1;
+    if (events.length < 200 || !response.cursor || response.cursor === cursor) break;
+    cursor = response.cursor;
+  }
+  const out = [];
+  for (const ev of raw) {
+    try {
+      const topics = (ev.topic || []).map((t) => SDK.scValToNative(t));
+      let value = null;
+      try { value = SDK.scValToNative(ev.value); } catch (err) { value = null; }
+      const names = topics.filter((t) => typeof t === "string").map((t) => t.toLowerCase());
+      const name = names.find((n) => EVENT_NAMES.includes(n));
+      if (!name) continue;
+      if (!deepHasId([topics, value], idBig)) continue;
+      out.push({ name, ledger: ev.ledger, closedAt: ev.ledgerClosedAt, txHash: ev.txHash });
+    } catch (err) { /* skip malformed events */ }
+  }
+  return out;
+}
+async function loadEvents(idBig, seq) {
+  try {
+    const found = await fetchInvoiceEvents(idBig);
+    if (seq !== app.viewSeq || !app.invoice || app.invoice.invoice_id !== idBig) return;
+    app.events = found;
+    app.eventsNote = "";
+  } catch (err) {
+    if (seq !== app.viewSeq || !app.invoice || app.invoice.invoice_id !== idBig) return;
+    app.events = [];
+    app.eventsNote = "Live event history could not be read right now. Completed steps are shown from the invoice's on-chain state.";
+  }
+  renderTimeline();
+}
+
+function addrButton(addr) {
+  const a = String(addr || "");
+  return '<button class="addr" type="button" data-copy="' + esc(a) + '" title="' + esc(a) + '" aria-label="Copy address ' + esc(a) + '">' + esc(shortAddr(a)) + "</button>";
+}
+function timelineItemHTML(step, status, index, ev) {
+  const pending = status === "pending";
+  const statusLabel = status === "current" ? "Current" : status === "done" ? "Complete" : "Pending";
+  let metaText = "";
+  let linkHtml = "";
+  if (!pending) {
+    if (ev && ev.txHash) {
+      metaText = formatUtc(ev.closedAt) + ", ledger " + ev.ledger;
+      linkHtml = '<a class="timeline-link" href="' + EXPLORER + "/tx/" + encodeURIComponent(ev.txHash) + '" target="_blank" rel="noopener">Transaction ' + esc(shortHash(ev.txHash)) + " on StellarExpert</a>";
+    } else {
+      metaText = "Confirmed by contract state";
+      linkHtml = '<a class="timeline-link" href="' + CONTRACT_URL + '" target="_blank" rel="noopener">Verify contract on StellarExpert</a>';
+    }
+  }
+  const metaHtml = metaText ? '<span class="timeline-meta">' + esc(metaText) + "</span>" : "";
+  return `<li class="timeline-item is-${status}">
+    <span class="timeline-marker" aria-hidden="true"></span>
+    <div class="timeline-body">
+      <div class="timeline-top">
+        <span class="timeline-step">Step ${index + 1}</span>
+        ${metaHtml}
+        <span class="timeline-status">${esc(statusLabel)}</span>
+      </div>
+      <h3 class="timeline-title">${esc(step.title)}</h3>
+      <p class="timeline-desc">${esc(step.desc)}</p>
+      ${linkHtml}
+    </div>
+  </li>`;
+}
+function renderTimeline() {
+  const timeline = $("timeline");
+  const inv = app.invoice;
+  const note = $("proofNote");
+  if (!inv) {
+    $("proofTitle").textContent = "Invoice timeline";
+    $("proofMeta").textContent = "No invoice loaded";
+    timeline.style.removeProperty("--state");
+    note.hidden = true;
+    note.textContent = "";
+    timeline.innerHTML = SKELETON_STEPS.map((step, i) => timelineItemHTML(step, "pending", i, null)).join("");
+    return;
+  }
+  const state = inv.state;
+  const amountText = formatUnits(inv.amount) + " " + assetLabel(inv);
+  const steps = state === "Refunded"
+    ? [
+        { name: "created", title: "Invoice created", desc: "Merchant " + shortAddr(inv.merchant) + " opened invoice #" + inv.invoice_id.toString() + " for " + amountText + "." },
+        { name: "funded", title: "Escrow funded", desc: "Payer " + shortAddr(inv.payer) + " funds the escrow from their wallet." },
+        { name: "refunded", title: "Escrow refunded", desc: "The invoice closed as Refunded." },
+      ]
+    : [
+        { name: "created", title: "Invoice created", desc: "Merchant " + shortAddr(inv.merchant) + " opened invoice #" + inv.invoice_id.toString() + " for " + amountText + "." },
+        { name: "funded", title: "Escrow funded", desc: "Payer " + shortAddr(inv.payer) + " funds the escrow from their wallet." },
+        { name: "attested", title: "Delivery attested", desc: "Agent " + shortAddr(inv.agent) + " attests that delivery happened." },
+        { name: "released", title: "Funds released", desc: "Merchant " + shortAddr(inv.merchant) + " releases the escrow to settlement." },
+      ];
+  const ranks = { Created: 0, Funded: 1, Attested: 2, Released: 3, Refunded: 3 };
+  const currentIndex = Math.min(ranks[state] !== undefined ? ranks[state] : 0, steps.length - 1);
+  const eventsByName = {};
+  for (const ev of app.events) eventsByName[ev.name] = ev;
+  timeline.style.setProperty("--state", STATE_ACCENT[state] || "#d9d2c2");
+  $("proofTitle").textContent = "Invoice #" + inv.invoice_id.toString();
+  $("proofMeta").textContent = state;
+  timeline.innerHTML = steps.map((step, i) => {
+    const status = i < currentIndex ? "done" : i === currentIndex ? "current" : "pending";
+    return timelineItemHTML(step, status, i, eventsByName[step.name] || null);
+  }).join("");
+  note.hidden = !app.eventsNote;
+  note.textContent = app.eventsNote || "";
+}
+
+function actionConfig(inv) {
+  const me = app.wallet;
+  const buttons = [];
+  let message = "";
+  if (inv.state === "Created") {
+    if (me === inv.payer) buttons.push({ action: "fund", label: "Fund escrow" });
+    else message = "Waiting for the payer to fund this escrow.";
+  } else if (inv.state === "Funded") {
+    if (me === inv.agent) buttons.push({ action: "attest", label: "Attest delivery" });
+    if (me === inv.payer || me === inv.merchant) buttons.push({ action: "refund", label: "Refund", secondary: true });
+    if (!buttons.length) message = "Waiting for the agent to attest delivery, or for the payer or merchant to refund.";
+  } else if (inv.state === "Attested") {
+    if (me === inv.merchant) buttons.push({ action: "release", label: "Release funds" });
+    else message = "Waiting for the merchant to release the funds.";
+  } else if (inv.state === "Released") {
+    message = "The escrow is settled. Funds were released to the merchant.";
+  } else if (inv.state === "Refunded") {
+    message = "The escrow is closed. The invoice was refunded.";
+  } else {
+    message = "This invoice is in an unknown state.";
+  }
+  return { buttons, message };
+}
+function renderTxLine() {
+  const box = $("txLine");
+  if (!box) return;
+  const notice = app.txNotice;
+  if (!notice) { box.className = "tx-line"; box.innerHTML = ""; return; }
+  box.className = "tx-line" + (notice.tone ? " tone-" + notice.tone : "");
+  let html = "";
+  if (notice.busy) html += '<span class="busy-dot" aria-hidden="true"></span>';
+  html += "<span>" + esc(notice.text || "") + "</span>";
+  if (notice.href) html += ' <a class="text-link" href="' + esc(notice.href) + '" target="_blank" rel="noopener">' + esc(notice.label || "View on StellarExpert") + "</a>";
+  box.innerHTML = html;
+}
+function setTxNotice(notice) {
+  app.txNotice = notice;
+  renderTxLine();
+}
+function renderStatement() {
+  const el = $("statement");
+  const inv = app.invoice;
+  if (!inv) return;
+  const accent = STATE_ACCENT[inv.state] || "#d9d2c2";
+  const asset = assetLabel(inv);
+  const isXlm = inv.token === XLM_SAC;
+  const cfg = actionConfig(inv);
+  const busy = app.actionBusy;
+  const disabledByNetwork = !app.walletOk;
+  const disabled = busy || disabledByNetwork;
+  const disabledAttr = disabled ? " disabled" : "";
+  const buttonTitle = disabledByNetwork ? ' title="Switch Varial to Stellar Testnet first"' : "";
+  const buttonsHtml = cfg.buttons.map((b) => `<button class="btn ${b.secondary ? "btn-refund" : "btn-primary"}" type="button" data-action="${b.action}"${disabledAttr}${buttonTitle}>${esc(b.label)}</button>`).join("");
+  let actionText = cfg.message;
+  if (!actionText) actionText = disabledByNetwork ? "Switch Varial to Stellar Testnet, then recheck the connection." : "Your connected wallet can make the next move.";
+  el.dataset.state = inv.state.toLowerCase();
+  el.style.setProperty("--state", accent);
+  el.setAttribute("aria-busy", busy ? "true" : "false");
+  el.innerHTML = `
+    <div class="statement-head">
+      <div>
+        <p class="invoice-kicker">Invoice</p>
+        <h3 class="invoice-number">#${esc(inv.invoice_id.toString())}</h3>
+      </div>
+      <div class="statement-side">
+        <div class="state-mark" aria-label="State: ${esc(inv.state)}"><span class="state-word">${esc(inv.state)}</span></div>
+        <button class="link-button statement-refresh" type="button" data-refresh${busy ? " disabled" : ""}>Refresh</button>
+      </div>
+    </div>
+    <div class="amount-line">
+      <span class="amount-value">${esc(formatUnits(inv.amount))}</span>
+      <span class="amount-asset">${esc(asset)}</span>
+    </div>
+    <p class="amount-note">${isXlm ? "Escrowed in the native XLM asset contract." : "Escrowed in a custom Stellar asset contract."}</p>
+    <dl class="party-grid">
+      <div><dt>Merchant</dt><dd>${addrButton(inv.merchant)}</dd></div>
+      <div><dt>Payer</dt><dd>${addrButton(inv.payer)}</dd></div>
+      <div><dt>Agent</dt><dd>${addrButton(inv.agent)}</dd></div>
+      <div><dt>Token contract</dt><dd>${addrButton(inv.token)}</dd></div>
+    </dl>
+    <div class="statement-action">
+      <p class="action-text">${esc(actionText)}</p>
+      ${buttonsHtml ? "<div class=\"action-row\">" + buttonsHtml + "</div>" : ""}
+      <p id="txLine" class="tx-line" role="status" aria-live="polite"></p>
+    </div>`;
+  const refreshBtn = el.querySelector("[data-refresh]");
+  if (refreshBtn) refreshBtn.addEventListener("click", refreshLoadedInvoice);
+  el.querySelectorAll("[data-action]").forEach((btn) => btn.addEventListener("click", () => runAction(btn.dataset.action)));
+  renderTxLine();
+}
+function renderStatementLoading(idBig) {
+  const el = $("statement");
+  el.dataset.state = "loading";
+  el.style.removeProperty("--state");
+  el.setAttribute("aria-busy", "true");
+  el.innerHTML = '<div class="statement-loading"><p class="invoice-kicker">Invoice</p><h3 class="invoice-number">#' + esc(idBig.toString()) + '</h3><p class="loading-line"><span class="busy-dot" aria-hidden="true"></span> Reading the contract…</p></div>';
+}
+function renderStatementNotice(title, text, opts) {
+  const el = $("statement");
+  el.dataset.state = "notice";
+  el.style.removeProperty("--state");
+  el.setAttribute("aria-busy", "false");
+  const options = opts || {};
+  let extra = "";
+  if (options.friendbot && app.wallet) {
+    extra = ' <p class="hint"><a class="text-link" href="https://friendbot.stellar.org/?addr=' + encodeURIComponent(app.wallet) + '" target="_blank" rel="noopener">Fund ' + esc(shortAddr(app.wallet)) + " with Friendbot</a></p>";
+  }
+  el.innerHTML = '<div class="empty"><p class="empty-title">' + esc(title) + '</p><p class="empty-text">' + esc(text) + "</p>" + extra + "</div>";
+}
+
+async function submitCall(options) {
+  const { SDK } = await loadLibs();
+  const server = getServer();
+  const contract = new SDK.Contract(CONTRACT_ID);
+  const notify = (text, tone, busy, href) => {
+    if (options.onNotice) options.onNotice({ text, tone: tone || "info", busy: !!busy, href: href || "", label: href ? "View transaction" : "" });
+  };
+  notify("Simulating the contract call…", "info", true);
+  const account = await server.getAccount(options.source);
+  const tx = new SDK.TransactionBuilder(account, { fee: SDK.BASE_FEE, networkPassphrase: NETWORK_PASSPHRASE })
+    .addOperation(contract.call(options.fn, ...options.args))
+    .setTimeout(60)
+    .build();
+  const sim = await server.simulateTransaction(tx);
+  if (SDK.rpc.Api.isSimulationError(sim)) throw new Error(sim.error || "Simulation failed");
+  const simRetval = sim.result ? sim.result.retval : undefined;
+  const prepared = SDK.rpc.assembleTransaction(tx, sim).build();
+  notify("Waiting for Varial to sign…", "info", true);
+  let signed;
+  try {
+    signed = await app.Varial.signTransaction(prepared.toXDR(), { networkPassphrase: NETWORK_PASSPHRASE, address: options.source });
+  } catch (err) {
+    throw new Error("Varial did not sign the transaction: " + errorText(err));
+  }
+  const signErr = ferr(signed);
+  if (signErr) throw new Error("Varial did not sign the transaction: " + signErr);
+  if (!signed || !signed.signedTxXdr) throw new Error("Varial returned no signed transaction.");
+  const signedTx = SDK.TransactionBuilder.fromXDR(signed.signedTxXdr, NETWORK_PASSPHRASE);
+  notify("Submitting to Stellar testnet…", "info", true);
+  const sent = await server.sendTransaction(signedTx);
+  if (!sent || !sent.hash) throw new Error("Stellar RPC did not return a transaction hash.");
+  if (sent.status === "ERROR") {
+    const error = new Error("Stellar testnet rejected the transaction.");
+    error.hash = sent.hash;
+    throw error;
+  }
+  if (sent.status === "TRY_AGAIN_LATER") throw new Error("Stellar testnet is busy. Wait a moment and try again.");
+  const href = txUrl(sent.hash);
+  notify("Submitted. Waiting for ledger confirmation…", "info", true, href);
+  let last = null;
+  for (let i = 0; i < 24; i += 1) {
+    await sleep(1500);
+    last = await server.getTransaction(sent.hash);
+    if (last && last.status === "SUCCESS") {
+      return { confirmed: true, hash: sent.hash, ledger: last.ledger, retval: last.returnValue !== undefined ? last.returnValue : simRetval };
+    }
+    if (last && last.status === "FAILED") {
+      const error = new Error("The transaction failed on-chain.");
+      error.hash = sent.hash;
+      throw error;
+    }
+  }
+  return { confirmed: false, hash: sent.hash, retval: simRetval };
+}
+
+async function reloadInvoice(idBig) {
+  const seq = app.viewSeq;
+  try {
+    const inv = await readInvoice(idBig, app.wallet);
+    if (seq !== app.viewSeq) return;
+    app.invoice = inv;
+    renderStatement();
+    renderTimeline();
+    loadEvents(idBig, seq);
+  } catch (err) {
+    if (seq !== app.viewSeq) return;
+    const previous = app.txNotice || {};
+    app.txNotice = { text: "The invoice could not be refreshed. " + friendlyError(errorText(err), "read"), tone: "error", href: previous.href || "", label: previous.label || "" };
+    renderStatement();
+  }
+}
+async function refreshLoadedInvoice() {
+  if (!app.invoice || app.actionBusy) return;
+  const id = app.invoice.invoice_id;
+  const seq = app.viewSeq;
+  try {
+    const inv = await readInvoice(id, app.wallet);
+    if (seq !== app.viewSeq) return;
+    app.invoice = inv;
+    renderStatement();
+    renderTimeline();
+    loadEvents(id, seq);
+    showToast("Invoice refreshed from the contract");
+  } catch (err) {
+    app.txNotice = { text: friendlyError(errorText(err), "read"), tone: "error" };
+    renderStatement();
+  }
+}
+async function runAction(action) {
+  if (app.actionBusy || !app.invoice || !app.wallet) return;
+  const inv = app.invoice;
+  const me = app.wallet;
+  let fn = "";
+  let args = [];
+  try {
+    const { SDK } = await loadLibs();
+    const idArg = SDK.nativeToScVal(inv.invoice_id, { type: "u64" });
+    if (action === "fund") {
+      fn = "fund_escrow";
+      args = [idArg, SDK.Address.fromString(inv.payer).toScVal()];
+    } else if (action === "attest") {
+      fn = "attest_delivery";
+      args = [idArg, SDK.Address.fromString(inv.agent).toScVal()];
+    } else if (action === "release") {
+      fn = "release";
+      args = [idArg, SDK.Address.fromString(inv.merchant).toScVal()];
+    } else if (action === "refund") {
+      fn = "refund";
+      args = [idArg, SDK.Address.fromString(me).toScVal()];
+    } else {
+      return;
+    }
+  } catch (err) {
+    setTxNotice({ text: friendlyError(errorText(err), "action"), tone: "error" });
+    return;
+  }
+  app.actionBusy = true;
+  app.txNotice = { text: "Checking Stellar testnet…", tone: "info", busy: true };
+  renderStatement();
+  try {
+    const ok = await checkNetwork();
+    if (!ok) throw new Error(app.networkMessage || "Varial is not on Stellar Testnet.");
+    const result = await submitCall({ fn, args, source: me, onNotice: (notice) => setTxNotice(notice) });
+    if (result.confirmed) {
+      app.txNotice = { text: "Confirmed on ledger " + result.ledger + ".", tone: "ok", href: txUrl(result.hash), label: "View transaction" };
+    } else {
+      app.txNotice = { text: "Submitted. Confirmation is still pending on Stellar testnet.", tone: "info", busy: true, href: txUrl(result.hash), label: "View transaction" };
+    }
+  } catch (err) {
+    const notice = { text: friendlyError(errorText(err), "action"), tone: "error" };
+    if (err && err.hash) { notice.href = txUrl(err.hash); notice.label = "View transaction"; }
+    app.txNotice = notice;
+  } finally {
+    app.actionBusy = false;
+  }
+  if (app.invoice && app.invoice.invoice_id === inv.invoice_id) await reloadInvoice(inv.invoice_id);
+  else if (app.invoice) renderStatement();
+}
+
+async function loadInvoice(rawId, options) {
+  const opts = options || {};
+  const idBig = typeof rawId === "bigint" ? rawId : parseInvoiceId(rawId);
+  if (idBig === null) {
+    renderStatementNotice("Enter a numeric invoice ID.", "Use the ID returned by create_invoice. It is an unsigned integer.");
+    return;
+  }
+  const seq = ++app.viewSeq;
+  app.invoiceId = idBig;
+  app.invoice = null;
+  app.events = [];
+  app.eventsNote = "";
+  app.txNotice = null;
+  renderTimeline();
+  $("invoiceId").value = String(idBig);
+  const ok = await ensureWallet();
+  if (seq !== app.viewSeq) return;
+  if (!ok) {
+    if (!app.wallet) renderStatementNotice("Connect Varial to read an invoice.", "Lunas asks the contract for the invoice through your connected testnet account.");
+    else renderStatementNotice("Stellar testnet is required.", app.networkMessage || "Switch Varial to Stellar Testnet, then try again.");
+    return;
+  }
+  renderStatementLoading(idBig);
+  try {
+    const inv = await readInvoice(idBig, app.wallet);
+    if (seq !== app.viewSeq) return;
+    app.invoice = inv;
+    renderStatement();
+    renderTimeline();
+    loadEvents(idBig, seq);
+    if (opts.scrollToPanel) $("statement").scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "center" });
+  } catch (err) {
+    if (seq !== app.viewSeq) return;
+    const message = friendlyError(errorText(err), "read");
+    renderStatementNotice("Could not read invoice #" + idBig.toString() + ".", message, { friendbot: /does not exist on Stellar testnet/i.test(message) });
+    renderTimeline();
+  }
+}
+
+function setCreateMsg(text, tone, busy, href, label, jumpHref, jumpLabel) {
+  const el = $("createMsg");
+  el.className = "form-msg" + (tone ? " tone-" + tone : "");
+  let html = "";
+  if (busy) html += '<span class="busy-dot" aria-hidden="true"></span>';
+  html += "<span>" + esc(text || "") + "</span>";
+  if (href) html += ' <a class="text-link" href="' + esc(href) + '" target="_blank" rel="noopener">' + esc(label || "View transaction") + "</a>";
+  if (jumpHref) html += ' <a class="text-link" href="' + esc(jumpHref) + '">' + esc(jumpLabel || "Open invoice") + "</a>";
+  el.innerHTML = html;
+}
+function syncAssetUI() {
+  const custom = $("assetSelect").value === "custom";
+  $("tokenField").hidden = !custom;
+  $("assetSuffix").textContent = custom ? "tokens" : "XLM";
+}
+async function handleCreate(event) {
+  event.preventDefault();
+  if (app.createBusy) return;
+  let SDK;
+  try { ({ SDK } = await loadLibs()); } catch (err) { setCreateMsg(friendlyError(errorText(err)), "error"); return; }
+  if (!(await ensureWallet())) {
+    setCreateMsg(app.wallet ? (app.networkMessage || "Switch Varial to Stellar Testnet to create an invoice.") : "Connect Varial to create an invoice.", "error");
+    return;
+  }
+  const merchant = app.wallet;
+  const payer = $("payerInput").value.trim();
+  const agent = $("agentInput").value.trim();
+  const asset = $("assetSelect").value;
+  const token = asset === "xlm" ? XLM_SAC : $("tokenInput").value.trim();
+  const amount = toBaseUnits($("amountInput").value);
+  if (!SDK.StrKey.isValidEd25519PublicKey(payer)) { setCreateMsg("Enter a valid Stellar account ID for the payer.", "error"); $("payerInput").focus(); return; }
+  if (!SDK.StrKey.isValidEd25519PublicKey(agent)) { setCreateMsg("Enter a valid Stellar account ID for the agent.", "error"); $("agentInput").focus(); return; }
+  if (payer === agent || payer === merchant || agent === merchant) { setCreateMsg("Merchant, payer and agent must be three different Stellar accounts.", "error"); return; }
+  if (asset === "custom" && !SDK.StrKey.isValidContract(token)) { setCreateMsg("Enter a valid Stellar asset contract ID. It starts with C.", "error"); $("tokenInput").focus(); return; }
+  if (amount === null) { setCreateMsg("Enter a positive amount with no more than 7 decimal places.", "error"); $("amountInput").focus(); return; }
+  app.createBusy = true;
+  updateCreateButton();
+  setCreateMsg("Checking Stellar testnet…", "info", true);
+  let createdId = null;
+  let createdMeta = null;
+  try {
+    const ok = await checkNetwork();
+    if (!ok) throw new Error(app.networkMessage || "Varial is not on Stellar Testnet.");
+    const args = [
+      SDK.Address.fromString(merchant).toScVal(),
+      SDK.Address.fromString(payer).toScVal(),
+      SDK.Address.fromString(agent).toScVal(),
+      SDK.Address.fromString(token).toScVal(),
+      SDK.nativeToScVal(amount, { type: "i128" }),
+    ];
+    const result = await submitCall({
+      fn: "create_invoice",
+      args,
+      source: merchant,
+      onNotice: (notice) => setCreateMsg(notice.text, notice.tone, notice.busy, notice.href, notice.label),
+    });
+    if (!result.confirmed) {
+      setCreateMsg("Submitted. Stellar testnet has not confirmed yet; check the transaction in a moment.", "info", true, txUrl(result.hash), "View transaction");
+      return;
+    }
+    let newId = result.retval;
+    if (newId !== undefined && newId !== null) {
+      try { newId = SDK.scValToNative(newId); } catch (err) { newId = null; }
+    } else {
+      newId = null;
+    }
+    if (newId === null || newId === undefined) {
+      setCreateMsg("Transaction confirmed on ledger " + result.ledger + ", but the new invoice ID was not returned.", "info", false, txUrl(result.hash), "View transaction");
+      return;
+    }
+    try { newId = BigInt(newId); } catch (err) { newId = null; }
+    if (newId === null) {
+      setCreateMsg("Transaction confirmed on ledger " + result.ledger + ", but the new invoice ID could not be read.", "info", false, txUrl(result.hash), "View transaction");
+      return;
+    }
+    createdId = newId;
+    createdMeta = { hash: result.hash, ledger: result.ledger };
+    $("invoiceId").value = newId.toString();
+    saveRecent(newId);
+    setCreateMsg("Invoice #" + newId.toString() + " created on ledger " + result.ledger + ".", "ok", false, txUrl(result.hash), "View transaction");
+  } catch (err) {
+    const href = err && err.hash ? txUrl(err.hash) : "";
+    setCreateMsg(friendlyError(errorText(err), "create"), "error", false, href, "View transaction");
+    return;
+  } finally {
+    app.createBusy = false;
+    updateCreateButton();
+  }
+  if (createdId === null || createdMeta === null) return;
+  const seq = ++app.viewSeq;
+  app.invoiceId = createdId;
+  app.invoice = null;
+  app.events = [];
+  app.eventsNote = "";
+  app.txNotice = { text: "Invoice #" + createdId.toString() + " is live on the contract.", tone: "ok", href: txUrl(createdMeta.hash), label: "View transaction" };
+  renderTimeline();
+  renderStatementLoading(createdId);
+  setCreateMsg("Invoice #" + createdId.toString() + " created on ledger " + createdMeta.ledger + ".", "ok", false, txUrl(createdMeta.hash), "View transaction", "#status", "Open invoice #" + createdId.toString());
+  try {
+    const inv = await readInvoice(createdId, app.wallet);
+    if (seq !== app.viewSeq) return;
+    app.invoice = inv;
+    renderStatement();
+    renderTimeline();
+    loadEvents(createdId, seq);
+  } catch (err) {
+    if (seq !== app.viewSeq) return;
+    renderStatementNotice("Invoice #" + createdId.toString() + " was created, but it could not be read back yet.", friendlyError(errorText(err), "read"));
+    setCreateMsg("Invoice #" + createdId.toString() + " was created on ledger " + createdMeta.ledger + ", but the status panel could not read it. Use Check invoice to retry.", "info", false, txUrl(createdMeta.hash), "View transaction");
+  }
+}
+
+function bindEvents() {
+  $("connectBtn").addEventListener("click", async () => {
+    if (app.wallet) {
+      const ok = await copyText(app.wallet);
+      showToast(ok ? "Wallet address copied" : "Copy failed");
+    } else {
+      connectWallet();
+    }
+  });
+  $("heroPrimary").addEventListener("click", () => {
+    const mode = $("heroPrimary").dataset.mode || "connect";
+    if (mode === "status") $("status").scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
+    else if (mode === "recheck") recheckNetwork();
+    else connectWallet();
+  });
+  $("recheckNetwork").addEventListener("click", recheckNetwork);
+  $("lookupForm").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const raw = $("invoiceId").value.trim();
+    if (!/^\d+$/.test(raw)) {
+      renderStatementNotice("Enter an invoice ID.", "Use the ID returned when the invoice was created.");
+      $("invoiceId").focus();
+      return;
+    }
+    loadInvoice(raw, { scrollToPanel: true });
+  });
+  $("invoiceId").addEventListener("input", (event) => {
+    event.target.value = event.target.value.replace(/[^\d]/g, "").slice(0, 20);
+  });
+  $("assetSelect").addEventListener("change", syncAssetUI);
+  $("createForm").addEventListener("submit", handleCreate);
+  document.addEventListener("click", async (event) => {
+    const target = event.target instanceof Element ? event.target : null;
+    if (!target) return;
+    const copyEl = target.closest("[data-copy]");
+    if (copyEl) {
+      const ok = await copyText(copyEl.dataset.copy || "");
+      showToast(ok ? "Copied to clipboard" : "Copy failed. Select the text manually.");
+      return;
+    }
+    const recentEl = target.closest(".recent-id");
+    if (recentEl) {
+      const id = recentEl.dataset.invoice || "";
+      $("invoiceId").value = id;
+      loadInvoice(id, { scrollToPanel: true });
+    }
+  });
+  window.addEventListener("focus", () => {
+    if (!app.wallet || app.walletBusy || app.actionBusy) return;
+    if (Date.now() - lastNetworkCheck < 1500) return;
+    checkNetwork();
+  });
+}
+
+async function init() {
+  loadRecent();
+  syncAssetUI();
+  bindEvents();
+  updateWalletUI();
+  renderTimeline();
+  try {
+    await loadVarial();
+  } catch (err) {
+    setWalletNotice("Could not load the Varial API. Check your connection and reload.");
+    return;
+  }
+  loadSDK().catch(() => {});
+  try {
+    const Varial = app.Varial;
+    const conn = await Varial.isConnected();
+    const connErr = ferr(conn);
+    const isConnected = typeof conn === "boolean" ? conn : !!(conn && conn.isConnected);
+    if (connErr || !isConnected) return;
+    const acc = await Varial.getAddress();
+    const accErr = ferr(acc);
+    const address = typeof acc === "string" ? acc : acc && acc.address;
+    if (accErr || !address) return;
+    app.wallet = address;
+    const ok = await checkNetwork();
+    if (ok && app.recent.length && !app.invoice) {
+      $("invoiceId").value = app.recent[0];
+      loadInvoice(app.recent[0]);
+    }
+  } catch (err) { /* silent reconnect never prompts */ }
+}
+init();
+</script>
+</body>
+</html>
