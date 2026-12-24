@@ -561,6 +561,16 @@ button, input, select { font: inherit; }
       </aside>
     </div>
   </section>
+<section id="dashboard" class="section"><div class="wrap">
+<h2 class="section-title">Live invoice dashboard</h2>
+<p class="lead">Every invoice on the contract, read live from Stellar testnet. Refreshes every 10 seconds.</p>
+<div id="dashStatus" class="hint">Loading invoices from chain…</div>
+<div style="overflow-x:auto"><table id="dashTable" style="width:100%;border-collapse:collapse;margin-top:16px">
+<thead><tr><th align="left">ID</th><th align="left">State</th><th align="left">Amount</th><th align="left">Merchant</th><th align="left">Payer</th><th align="left">Agent</th></tr></thead>
+<tbody id="dashBody"></tbody></table></div>
+<h3 style="margin-top:32px">Agent activity</h3>
+<div id="agentFeed" class="hint">Loading proof ledger…</div>
+</div></section>
 </main>
 
 <footer class="site-footer">
@@ -1619,6 +1629,24 @@ async function init() {
   } catch (err) { /* silent reconnect never prompts */ }
 }
 init();
+</script>
+<script>
+async function dashScan(){
+  const body=document.getElementById('dashBody'), st=document.getElementById('dashStatus');
+  try{
+    const rows=[];
+    for(let id=1;id<=20;id++){
+      try{ const inv=await readInvoice(BigInt(id), app.wallet||'GCJMSVFTXM2Q4DICKNSDKM2RY4ZPJPXOOT436BJ4XRIJJIS2WNT5YPHH');
+        rows.push(inv); }catch(e){ break; }
+    }
+    body.innerHTML=rows.map((r,i)=>`<tr><td>#${i+1}</td><td>${r.state}</td><td>${r.amount}</td><td>${String(r.merchant).slice(0,8)}…</td><td>${String(r.payer).slice(0,8)}…</td><td>${String(r.agent).slice(0,8)}…</td></tr>`).join('');
+    st.textContent=rows.length+' invoice(s) live on testnet · updated '+new Date().toLocaleTimeString();
+  }catch(e){ st.textContent='Dashboard read failed: '+e.message; }
+}
+fetch('proof.json').then(r=>r.json()).then(p=>{
+  document.getElementById('agentFeed').innerHTML=(p.txs||[]).map(x=>`<div>${x.fn}: <a href="https://stellar.expert/explorer/testnet/tx/${x.tx}" target="_blank" rel="noreferrer">${x.tx.slice(0,16)}…</a></div>`).join('');
+}).catch(()=>{});
+setTimeout(()=>{dashScan(); setInterval(dashScan,10000);},1500);
 </script>
 </body>
 </html>
