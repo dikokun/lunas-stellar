@@ -86,9 +86,9 @@ flowchart TB
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Created: create()
-    Created --> Funded: fund()
-    Funded --> Attested: attest()
+    [*] --> Created: create_invoice()
+    Created --> Funded: fund_escrow()
+    Funded --> Attested: attest_delivery()
     Attested --> Released: release()
     Released --> [*]
 ```
@@ -106,7 +106,7 @@ stateDiagram-v2
 ### 1. Clone and build
 
 ```bash
-git clone <repository-url> lunas
+git clone https://github.com/dikokun/lunas-stellar.git lunas
 cd lunas
 cargo build --release --target wasm32v1-none
 ```
@@ -204,3 +204,14 @@ All four hashes were also confirmed live against `horizon-testnet.stellar.org` a
 ## License
 
 MIT
+
+## Run the agent and frontend
+
+```bash
+pip install stellar-sdk
+python3 agent.py --help
+python3 -m http.server 8000
+# open http://localhost:8000/index.html
+```
+
+Refund path: `refund(invoice_id, actor)` returns escrowed funds to the payer before attestation, or by the agent after attestation.
