@@ -132,27 +132,31 @@ The command prints the deployed contract ID.
 
 ### 4. Drive an escrow
 
-The exact argument names depend on your contract interface. The transaction sequence is:
+The contract interface is `create_invoice(merchant, payer, agent, token, amount)`,
+`fund_escrow(invoice_id, payer)`, `attest_delivery(invoice_id, agent)`,
+`release(invoice_id, merchant)`, `refund(invoice_id, actor)`, and
+`get_invoice(invoice_id)`. The transaction sequence is:
 
 ```bash
-# 1. Create the escrow (buyer)
-stellar contract invoke --id <CONTRACT_ID> --network testnet --source buyer \
-  -- create
+# 1. Create the invoice (merchant signs; returns the invoice_id)
+stellar contract invoke --id <CONTRACT_ID> --network testnet --source merchant \
+  -- create_invoice --merchant <MERCHANT> --payer <PAYER> --agent <AGENT> \
+     --token <TOKEN_CONTRACT_ID> --amount <AMOUNT>
 
-# 2. Fund the escrow (buyer)
-stellar contract invoke --id <CONTRACT_ID> --network testnet --source buyer \
-  -- fund
+# 2. Fund the escrow (payer signs)
+stellar contract invoke --id <CONTRACT_ID> --network testnet --source payer \
+  -- fund_escrow --invoice_id <INVOICE_ID> --payer <PAYER>
 
-# 3. Attest the milestone (attestor)
-stellar contract invoke --id <CONTRACT_ID> --network testnet --source attestor \
-  -- attest
+# 3. Attest delivery (agent signs, after verifying the delivery proof hash)
+stellar contract invoke --id <CONTRACT_ID> --network testnet --source agent \
+  -- attest_delivery --invoice_id <INVOICE_ID> --agent <AGENT>
 
-# 4. Release the funds (anyone, once attested)
-stellar contract invoke --id <CONTRACT_ID> --network testnet --source buyer \
-  -- release
+# 4. Release the funds to the merchant (merchant signs)
+stellar contract invoke --id <CONTRACT_ID> --network testnet --source merchant \
+  -- release --invoice_id <INVOICE_ID> --merchant <MERCHANT>
 ```
 
-> Replace `<CONTRACT_ID>`, identity names, and function arguments with the values from your deployment. All four calls must be sent from the correct role for the state to advance.
+> Replace `<CONTRACT_ID>`, identity names, and arguments with the values from your deployment. Each call must be sent from the correct role for the state to advance; out-of-order calls are rejected by the contract.
 
 ---
 
@@ -192,6 +196,15 @@ All four stages were executed on Stellar Testnet. Every transaction below can be
 | Release | `4d62d61ee651180a648e36dd2cfafd356a81018e870c1ed17a21455ddb2fd703` | [View](https://stellar.expert/explorer/testnet/tx/4d62d61ee651180a648e36dd2cfafd356a81018e870c1ed17a21455ddb2fd703) |
 
 All four hashes were also confirmed live against `horizon-testnet.stellar.org` at the time of writing.
+
+A second invoice ran the same lifecycle end to end:
+
+| Stage | Transaction hash | Explorer |
+|-------|------------------|----------|
+| Create | `389ff448de833e330e9f704f7837e8b2c996d0d673f95860aa9bffd22e598da8` | [View](https://stellar.expert/explorer/testnet/tx/389ff448de833e330e9f704f7837e8b2c996d0d673f95860aa9bffd22e598da8) |
+| Fund | `fa7295d947fcebab9968b914e2d2e0d75428e711ce2d5bce8da21261d91c7c6d` | [View](https://stellar.expert/explorer/testnet/tx/fa7295d947fcebab9968b914e2d2e0d75428e711ce2d5bce8da21261d91c7c6d) |
+| Attest | `f482dc66afba5f18b85a4f054fd6a14dff3b2e015ac1adac625dc62f01e26460` | [View](https://stellar.expert/explorer/testnet/tx/f482dc66afba5f18b85a4f054fd6a14dff3b2e015ac1adac625dc62f01e26460) |
+| Release | `7986b0e703310b3611c46db0c09ca098f8519e02c4f8e89ba8d9f7233345b4e6` | [View](https://stellar.expert/explorer/testnet/tx/7986b0e703310b3611c46db0c09ca098f8519e02c4f8e89ba8d9f7233345b4e6) |
 
 ---
 

@@ -1,0 +1,9 @@
+.env
+demo-keys.json
+__pycache__/
+*.crx
+*.zip
+shot-*.png
+superbot-*.txt
+varial-ext/
+venv2/
