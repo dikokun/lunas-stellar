@@ -49,9 +49,9 @@ flowchart LR
 | Stage | Purpose | Resulting state |
 |-------|---------|-----------------|
 | **Create** | Define the escrow: parties, amount, and terms | Escrow record initialized |
-| **Fund** | Buyer deposit the agreed asset into the contract | Funds locked in escrow |
-| **Attest** | Authorized attestor confirm the milestone or delivery condition | Escrow marked as attested |
-| **Release** | Contract transfer the locked funds to the seller | Escrow settled and closed |
+| **Fund** | Buyer deposits the agreed asset into the contract | Funds locked in escrow |
+| **Attest** | Authorized attestor confirms the milestone or delivery condition | Escrow marked as attested |
+| **Release** | Contract transfers the locked funds to the seller | Escrow settled and closed |
 
 Key properties:
 
@@ -105,7 +105,11 @@ stateDiagram-v2
     Created --> Funded: fund_escrow()
     Funded --> Attested: attest_delivery()
     Attested --> Released: release()
+    Created --> Refunded: refund()
+    Funded --> Refunded: refund()
+    Attested --> Refunded: refund() by agent
     Released --> [*]
+    Refunded --> [*]
 ```
 
 ---
@@ -173,6 +177,17 @@ stellar contract invoke --id <CONTRACT_ID> --network testnet --source merchant \
 
 > Replace `<CONTRACT_ID>`, identity names, and arguments with the values from your deployment. Each call must be sent from the correct role for the state to advance; out-of-order calls are rejected by the contract.
 
+### 5. Run the agent and frontend locally
+
+```bash
+pip install stellar-sdk==17.1.0
+python3 agent.py --help
+python3 -m http.server 8000
+# open http://localhost:8000/index.html
+```
+
+Refund path: `refund(invoice_id, actor)` returns escrowed funds to the payer before attestation, or by the agent after attestation.
+
 ---
 
 ## Tests
@@ -231,19 +246,4 @@ A second invoice ran the same lifecycle end to end:
 
 ## License
 
-MIT
-
-## Run the agent and frontend
-
-```bash
-pip install stellar-sdk==17.1.0
-python3 agent.py --help
-python3 -m http.server 8000
-# open http://localhost:8000/index.html
-```
-
-Refund path: `refund(invoice_id, actor)` returns escrowed funds to the payer before attestation, or by the agent after attestation.
-
-## Live dashboard
-
-Open https://dikokun.github.io/lunas-stellar/ and scroll to Live invoice dashboard. It reads every invoice from the contract on Stellar testnet and refreshes every 10 seconds. Agent activity lists the proof transactions with StellarExpert links. Two invoices completed end to end: create, fund, attest, release.
+MIT — see [LICENSE](LICENSE).
