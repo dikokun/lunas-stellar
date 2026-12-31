@@ -1,9 +1,24 @@
-# Lunas — Autonomous Escrow on Stellar
+# Lunas — Autonomous Escrow Agent on Stellar
 
-Lunas is a Soroban smart contract on the Stellar testnet that runs a milestone escrow without a manual custodian. Funds move from buyer to seller only after an on-chain attestation, and every state transition is publicly verifiable.
+**Money waits for proof.** Lunas is an autonomous escrow agent for cross-border freelancers and their clients: the client locks payment in a Soroban contract, the agent verifies the freelancer's delivery proof hash, attests on-chain, and the escrow releases automatically — no manual custodian, no chasing invoices across borders, and a refund path if delivery never happens.
+
+**Live dashboard:** https://dikokun.github.io/lunas-stellar/ — reads every invoice from the contract on Stellar testnet and refreshes every 10 seconds.
+
+![Lunas dashboard](docs/dashboard.png)
 
 > **Network:** Stellar Testnet
 > **Contract ID:** `CDHAP5JQNE6BFDW6YNP3BOBWKJYEGIYA5M4LGTTKI3A6EUMEQFCKH7NF`
+> **Proof:** 2 invoices completed end to end on testnet (create → fund → attest → release, 8 transaction hashes in [Explorer Proof](#explorer-proof)) · 7 contract tests pass
+
+## Market
+
+**Who it is for.** Independent freelancers, small studios, and remote contractors who sell digital work across borders, and the clients who hire them without a shared bank, platform, or legal jurisdiction.
+
+**The pain.** Cross-border freelance payment forces one side to trust first: the freelancer delivers and waits, or the client pays and hopes. Platform escrow solves trust but takes a cut, holds custody, and pays out on the platform's schedule and rails. Bank wires add fees, delays, and minimums that hurt small invoices most.
+
+**Why Stellar.** Lunas needs settlement that is fast, cheap enough for small invoices, and programmable. Stellar gives low transaction fees, seconds-scale finality, stablecoin support for pricing work in a stable unit, and Soroban contracts to encode the escrow rules — so the release condition is code and a verified proof hash, not a support ticket.
+
+**How it would charge (proposed, not live).** A small percentage fee on released escrows, paid by the client on top of the invoice, with no fee on refunded escrows. The testnet deployment charges nothing; the fee model is a hypothesis to validate with freelancers, not a claim of traction.
 
 ---
 
@@ -221,7 +236,7 @@ MIT
 ## Run the agent and frontend
 
 ```bash
-pip install stellar-sdk
+pip install stellar-sdk==17.1.0
 python3 agent.py --help
 python3 -m http.server 8000
 # open http://localhost:8000/index.html
