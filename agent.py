@@ -1004,12 +1004,13 @@ class Agent:
             if isinstance(data, dict):
                 data.setdefault("invoice_ids", [])
                 data.setdefault("event_cursor", None)
+                data.setdefault("terminal_invoice_ids", {})
                 return data
         except FileNotFoundError:
             pass
         except Exception as exc:
             print(f"[warn] state load failed: {exc}", flush=True)
-        return {"invoice_ids": [], "event_cursor": None}
+        return {"invoice_ids": [], "event_cursor": None, "terminal_invoice_ids": {}}
 
     def _save_state(self) -> None:
         try:
@@ -1288,10 +1289,25 @@ class Agent:
     def process_invoice(self, invoice_id: str) -> str:
         cfg = self.cfg
         invoice_id = str(invoice_id)
-        try:
-            raw, _ = get_invoice_raw(cfg, invoice_id)
-        except Exception as exc:
-            self.note_once(invoice_id, "read_error", f"get_invoice failed: {exc}")
+        # Terminal invoices never change state again. Re-reading them every
+        # run only turns a transient RPC/simulation failure (e.g. Soroban
+        # HostError WasmVm InvalidAction) into a false error report.
+        terminal = self.state.get("terminal_invoice_ids") or {}
+        if invoice_id in terminal:
+            return "done"
+        raw = None
+        last_exc: Optional[Exception] = None
+        for attempt in range(3):
+            try:
+                raw, _ = get_invoice_raw(cfg, invoice_id)
+                last_exc = None
+                break
+            except Exception as exc:
+                last_exc = exc
+                if attempt < 2:
+                    time.sleep(2.0 * (attempt + 1))
+        if last_exc is not None:
+            self.note_once(invoice_id, "read_error", f"get_invoice failed: {last_exc}")
             return "error"
 
         if raw is None:
@@ -1311,6 +1327,10 @@ class Agent:
         status = info["status"]
 
         if info["terminal"]:
+            terminal = self.state.setdefault("terminal_invoice_ids", {})
+            if terminal.get(invoice_id) != status:
+                terminal[invoice_id] = status
+                self._save_state()
             self.note_once(invoice_id, "terminal", f"terminal status={status}")
             return "done"
         if not info["funded"]:
